@@ -1,7 +1,157 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="#FFFFFF" android:padding="20dp">
-    <TextView android:id="@+id/btnVoltarRastreio" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="← Voltar" android:padding="8dp" android:textStyle="bold"/>
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Rastreamento ao vivo" android:textSize="22sp" android:textStyle="bold"/>
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Maianga → Viana • Motorista a caminho" android:textColor="#00C853" android:textStyle="bold" android:layout_marginTop="4dp"/>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="200dp" android:layout_marginTop="20dp" android:background="@drawable/bg_gray_rounded" android:gravity="center"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🗺️ MAPA AO VIVO&#10;📍 Motorista a 2.3km&#10;Tempo: 8 min" android:gravity="center" android:lineSpacingExtra="6dp"/></LinearLayout>
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/background_dark"
+    android:padding="22dp">
+
+    <!-- VOLTAR -->
+    <TextView
+        android:id="@+id/btnVoltarRastreio"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="←  Voltar"
+        android:textColor="@color/green_lime"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:padding="10dp"/>
+
+    <!-- MARCA -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="ÓTIMO ANGOLA"
+        android:textColor="@color/green_lime"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.15"/>
+
+    <!-- TÍTULO -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Acompanhamento"
+        android:textColor="@color/white"
+        android:textSize="27sp"
+        android:textStyle="bold"/>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="Acompanhe o estado da sua solicitação."
+        android:textColor="@color/gray_text"
+        android:textSize="14sp"/>
+
+    <!-- CARTÃO DO ESTADO -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
+        android:background="@drawable/card_background"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="ESTADO ATUAL"
+            android:textColor="@color/gray_text"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.08"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="15dp"
+            android:text="●  Aguardando motorista"
+            android:textColor="@color/green_lime"
+            android:textSize="19sp"
+            android:textStyle="bold"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="A sua solicitação foi recebida. Estamos a preparar as próximas etapas para a atribuição de um motorista."
+            android:textColor="@color/gray_text"
+            android:textSize="13sp"
+            android:lineSpacingExtra="5dp"/>
+
+    </LinearLayout>
+
+    <!-- ÁREA DO MAPA -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="190dp"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/card_background"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="⌖"
+            android:textColor="@color/green_lime"
+            android:textSize="48sp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="MAPA E LOCALIZAÇÃO"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:gravity="center"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="7dp"
+            android:text="A localização em tempo real ficará disponível após a atribuição do motorista."
+            android:textColor="@color/gray_text"
+            android:textSize="12sp"
+            android:gravity="center"
+            android:lineSpacingExtra="4dp"/>
+
+    </LinearLayout>
+
+    <!-- INFORMAÇÃO -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:layout_width="35dp"
+            android:layout_height="35dp"
+            android:gravity="center"
+            android:text="i"
+            android:textColor="@color/green_lime"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:background="@drawable/card_background"/>
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:text="Poderá acompanhar a viagem quando um motorista aceitar o pedido."
+            android:textColor="@color/gray_text"
+            android:textSize="12sp"
+            android:lineSpacingExtra="3dp"/>
+
+    </LinearLayout>
+
 </LinearLayout>
