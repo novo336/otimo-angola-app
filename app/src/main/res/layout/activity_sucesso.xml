@@ -1,11 +1,135 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="#FFFFFF" android:padding="24dp" android:gravity="center_horizontal">
-    <TextView android:layout_width="80dp" android:layout_height="80dp" android:text="✅" android:gravity="center" android:textSize="40sp" android:background="@drawable/bg_gray_rounded"/>
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Pedido Confirmado!" android:textSize="24sp" android:textStyle="bold"/>
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Recibo #OT-2024-085" android:textColor="#757575"/>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:background="@drawable/bg_gray_rounded" android:padding="16dp" android:orientation="vertical">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Talatona → Kilamba&#10;Total pago: Cálculo P(d)&#10;Motorista: Carlos João" android:lineSpacingExtra="6dp"/>
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:background="@color/background_dark"
+    android:padding="22dp">
+
+    <!-- MARCA -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="ÓTIMO ANGOLA"
+        android:textColor="@color/green_lime"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.15"
+        android:layout_marginTop="25dp"/>
+
+    <!-- ÍCONE DE SUCESSO -->
+    <TextView
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:layout_marginTop="55dp"
+        android:background="@drawable/card_background"
+        android:gravity="center"
+        android:text="✓"
+        android:textColor="@color/green_lime"
+        android:textSize="55sp"
+        android:textStyle="bold"/>
+
+    <!-- MENSAGEM -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="25dp"
+        android:text="Pedido recebido!"
+        android:textColor="@color/white"
+        android:textSize="27sp"
+        android:textStyle="bold"
+        android:gravity="center"/>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="A sua solicitação foi registada. Aguarde os próximos passos para a confirmação do transporte."
+        android:textColor="@color/gray_text"
+        android:textSize="14sp"
+        android:gravity="center"
+        android:lineSpacingExtra="5dp"/>
+
+    <!-- CARTÃO DE CONFIRMAÇÃO -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="35dp"
+        android:background="@drawable/card_background"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="ESTADO DO PEDIDO"
+            android:textColor="@color/gray_text"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.08"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="✓  Solicitação recebida"
+            android:textColor="@color/green_lime"
+            android:textSize="16sp"
+            android:textStyle="bold"/>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="18dp"
+            android:background="@color/border_color"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="O motorista ainda será atribuído ao seu pedido."
+            android:textColor="@color/gray_text"
+            android:textSize="12sp"
+            android:lineSpacingExtra="4dp"/>
+
     </LinearLayout>
-    <TextView android:id="@+id/btnRastrear" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="24dp" android:background="@drawable/bg_red_rounded" android:text="RASTREAR AO VIVO" android:gravity="center" android:textStyle="bold" android:textColor="#FFFFFF"/>
-    <TextView android:id="@+id/btnVoltarInicio" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="12dp" android:background="@drawable/bg_white_rounded" android:text="Voltar ao Início" android:gravity="center" android:textStyle="bold"/>
+
+    <!-- BOTÃO RASTREAR -->
+    <TextView
+        android:id="@+id/btnRastrear"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:layout_marginTop="30dp"
+        android:background="@drawable/button_primary_ripple"
+        android:text="ACOMPANHAR PEDIDO  →"
+        android:gravity="center"
+        android:textStyle="bold"
+        android:textColor="@color/button_text"
+        android:textSize="14sp"/>
+
+    <!-- BOTÃO INÍCIO -->
+    <TextView
+        android:id="@+id/btnVoltarInicio"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/card_background"
+        android:text="VOLTAR AO INÍCIO"
+        android:gravity="center"
+        android:textStyle="bold"
+        android:textColor="@color/white"
+        android:textSize="13sp"/>
+
+    <!-- RODAPÉ -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="25dp"
+        android:text="ÓTIMO ANGOLA • Transporte simples e seguro"
+        android:textColor="@color/gray_text"
+        android:textSize="10sp"
+        android:gravity="center"/>
+
 </LinearLayout>
