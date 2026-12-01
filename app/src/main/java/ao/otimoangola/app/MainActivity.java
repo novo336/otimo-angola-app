@@ -44,6 +44,12 @@ public class MainActivity extends Activity {
         }
     }
 
+    // ANIMAÇÃO SUAVE DE ENTRADA
+    void animarTela() {
+        View tela = findViewById(android.R.id.content);
+        AnimacaoUI.entrar(tela);
+    }
+
     @Override
     protected void onCreate(Bundle s) {
         super.onCreate(s);
@@ -53,6 +59,7 @@ public class MainActivity extends Activity {
     // ECRÃ INICIAL
     void inicio() {
         setContentView(R.layout.activity_inicio);
+        animarTela();
 
         on("cardMudancas", () -> {
             servico = "Mudanças";
@@ -80,6 +87,7 @@ public class MainActivity extends Activity {
     // FORMULÁRIO DO CLIENTE
     void form() {
         setContentView(R.layout.activity_lista_viagens);
+        animarTela();
 
         destino = "";
 
@@ -179,6 +187,7 @@ public class MainActivity extends Activity {
     void estimativa() {
 
         setContentView(R.layout.activity_reserva);
+        animarTela();
 
         int total = PRECO_MINIMO + ACRESCIMO_KM * d;
         int comissao = total * 10 / 100;
@@ -220,6 +229,7 @@ public class MainActivity extends Activity {
     // SERVIÇO CONCLUÍDO
     void sucesso() {
         setContentView(R.layout.activity_sucesso);
+        animarTela();
 
         on("btnVoltarInicio", this::inicio);
         on("btnRastrear", this::rastreio);
@@ -228,6 +238,7 @@ public class MainActivity extends Activity {
     // RASTREAMENTO
     void rastreio() {
         setContentView(R.layout.activity_rastreamento);
+        animarTela();
 
         on("btnVoltarRastreio", this::sucesso);
     }
@@ -235,6 +246,7 @@ public class MainActivity extends Activity {
     // ABRIR CADASTRO DO MOTORISTA
     void motorista() {
         setContentView(R.layout.activity_motorista);
+        animarTela();
 
         on("btnVoltarMotorista", this::inicio);
         on("btnEnviarKyc", this::validarMotorista);
