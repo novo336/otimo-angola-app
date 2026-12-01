@@ -1,9 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="red_primary">#D41919</color>
+
+    <!-- Identidade visual ÓTIMO ANGOLA -->
+    <color name="background_dark">#0D1116</color>
+    <color name="card_background">#192028</color>
+    <color name="green_lime">#CDFF35</color>
+    <color name="green_dark">#A8D326</color>
+
+    <!-- Cores principais -->
+    <color name="red_primary">#CDFF35</color>
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
-    <color name="gray_light">#F5F5F5</color>
-    <color name="gray_text">#757575</color>
-    <color name="green_success">#2E7D32</color>
+
+    <!-- Textos -->
+    <color name="gray_light">#222B32</color>
+    <color name="gray_text">#A7B0B8</color>
+    <color name="text_secondary">#A7B0B8</color>
+
+    <!-- Estados -->
+    <color name="green_success">#CDFF35</color>
+    <color name="red_error">#FF5252</color>
+    <color name="orange_warning">#FFB74D</color>
+
+    <!-- Elementos da interface -->
+    <color name="border_color">#303A42</color>
+    <color name="input_background">#192028</color>
+    <color name="button_text">#0D1116</color>
+
 </resources>
