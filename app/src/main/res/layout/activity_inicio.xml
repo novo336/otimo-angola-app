@@ -1,15 +1,20 @@
+
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FAFAFA">
+    android:background="@color/background_dark"
+    android:fillViewport="true"
+    android:clipToPadding="false">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="20dp"
+        android:paddingBottom="28dp">
 
+        <!-- CABEÇALHO -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -25,133 +30,161 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Olá, João Viegas"
-                    android:textSize="12sp"
-                    android:textColor="#8E8E93" />
+                    android:text="ÓTIMO ANGOLA"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.15"
+                    android:textColor="@color/green_lime"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
+                    android:layout_marginTop="8dp"
+                    android:text="Olá, João Viegas"
+                    android:textSize="13sp"
+                    android:textColor="@color/gray_text"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
                     android:text="O que vai transportar hoje?"
-                    android:textSize="20sp"
+                    android:textSize="22sp"
                     android:textStyle="bold"
-                    android:textColor="#000000" />
+                    android:textColor="@color/white"/>
             </LinearLayout>
 
             <TextView
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="@drawable/bg_white_card"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/card_background"
                 android:text="🔔"
                 android:gravity="center"
-                android:textSize="18sp" />
+                android:textSize="19sp"/>
         </LinearLayout>
 
+        <!-- MAPA -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="180dp"
-            android:layout_marginTop="20dp"
-            android:background="@drawable/bg_white_card"
+            android:layout_height="190dp"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/card_background"
             android:orientation="vertical"
+            android:clipToOutline="true"
             android:clipChildren="true">
 
             <ImageView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:src="@drawable/ic_map"
-                android:scaleType="centerCrop" />
+                android:scaleType="centerCrop"
+                android:contentDescription="Mapa de transportes"/>
         </LinearLayout>
+
+        <!-- SERVIÇOS -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="Nossos serviços"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/white"/>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Serviços"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="#000000" />
+            android:layout_marginTop="4dp"
+            android:text="Escolha o transporte ideal para si"
+            android:textSize="12sp"
+            android:textColor="@color/gray_text"/>
 
+        <!-- CARTÕES -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="16dp"
             android:orientation="horizontal">
 
+            <!-- MUDANÇAS -->
             <LinearLayout
                 android:id="@+id/cardMudancas"
                 android:layout_width="0dp"
-                android:layout_height="135dp"
+                android:layout_height="150dp"
                 android:layout_weight="1"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_white_card"
-                android:elevation="3dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/card_background"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="16dp">
 
                 <ImageView
-                    android:layout_width="52dp"
-                    android:layout_height="52dp"
-                    android:src="@drawable/ic_boxes" />
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:src="@drawable/ic_boxes"
+                    android:contentDescription="Mudanças"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     android:text="Mudanças"
                     android:textStyle="bold"
-                    android:textSize="14sp"
-                    android:textColor="#000000" />
+                    android:textSize="15sp"
+                    android:textColor="@color/white"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
                     android:text="Casa completa"
-                    android:textSize="11sp"
-                    android:textColor="#8E8E93" />
+                    android:textSize="12sp"
+                    android:textColor="@color/gray_text"/>
             </LinearLayout>
 
+            <!-- MERCADORIAS -->
             <LinearLayout
                 android:id="@+id/cardMercadorias"
                 android:layout_width="0dp"
-                android:layout_height="135dp"
+                android:layout_height="150dp"
                 android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:background="@drawable/bg_white_card"
-                android:elevation="3dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/card_background"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="16dp">
 
                 <ImageView
-                    android:layout_width="52dp"
-                    android:layout_height="52dp"
-                    android:src="@drawable/ic_van" />
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:src="@drawable/ic_van"
+                    android:contentDescription="Transporte de mercadorias"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     android:text="Mercadorias"
                     android:textStyle="bold"
-                    android:textSize="14sp"
-                    android:textColor="#000000" />
+                    android:textSize="15sp"
+                    android:textColor="@color/white"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Carga pesada"
-                    android:textSize="11sp"
-                    android:textColor="#8E8E93" />
+                    android:layout_marginTop="4dp"
+                    android:text="Cargas e volumes"
+                    android:textSize="12sp"
+                    android:textColor="@color/gray_text"/>
             </LinearLayout>
         </LinearLayout>
 
+        <!-- EXPRESS -->
         <LinearLayout
             android:id="@+id/cardExpressas"
             android:layout_width="match_parent"
-            android:layout_height="105dp"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_white_card"
-            android:elevation="3dp"
+            android:layout_height="wrap_content"
+            android:minHeight="118dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/card_background"
             android:orientation="horizontal"
             android:padding="16dp"
             android:gravity="center_vertical">
@@ -167,68 +200,73 @@
                     android:layout_height="wrap_content"
                     android:text="Entregas Express"
                     android:textStyle="bold"
-                    android:textSize="15sp"
-                    android:textColor="#000000" />
+                    android:textSize="16sp"
+                    android:textColor="@color/green_lime"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Documentos e pequenos volumes até 2h em Luanda"
+                    android:layout_marginTop="6dp"
+                    android:text="Documentos e pequenos volumes em Luanda"
                     android:textSize="12sp"
-                    android:textColor="#8E8E93"
-                    android:maxLines="2" />
+                    android:textColor="@color/gray_text"
+                    android:maxLines="2"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="10dp"
                     android:text="A partir de 35.000 Kz →"
                     android:textSize="12sp"
                     android:textStyle="bold"
-                    android:textColor="#000000" />
+                    android:textColor="@color/white"/>
             </LinearLayout>
 
             <ImageView
-                android:layout_width="56dp"
-                android:layout_height="56dp"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
                 android:layout_marginStart="12dp"
-                android:src="@drawable/ic_boxes" />
+                android:src="@drawable/ic_boxes"
+                android:contentDescription="Entrega Express"/>
         </LinearLayout>
 
+        <!-- BOTÃO PRINCIPAL -->
         <TextView
             android:id="@+id/btnVerHorarios"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="24dp"
-            android:background="@drawable/bg_lime_rounded"
+            android:layout_height="58dp"
+            android:layout_marginTop="26dp"
+            android:background="@drawable/button_primary_ripple"
             android:text="VER CAMIÕES DISPONÍVEIS"
             android:gravity="center"
             android:textStyle="bold"
-            android:textColor="#000000"
+            android:textColor="@color/button_text"
             android:textSize="13sp"
-            android:letterSpacing="0.05" />
+            android:letterSpacing="0.04"/>
 
+        <!-- ÁREA DO MOTORISTA -->
         <TextView
             android:id="@+id/btnMotorista"
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="12dp"
-            android:background="@drawable/bg_gray_light"
-            android:text="Sou Motorista • Ganhar 90%"
+            android:background="@drawable/card_background"
+            android:text="Sou Motorista  •  Ganhar 90%"
             android:gravity="center"
             android:textStyle="bold"
-            android:textColor="#000000"
-            android:textSize="13sp" />
+            android:textColor="@color/white"
+            android:textSize="13sp"/>
 
+        <!-- SERVIÇO SELECIONADO -->
         <TextView
             android:id="@+id/txtServicoEscolhido"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:text=""
-            android:textColor="#A3FF12"
+            android:textColor="@color/green_lime"
             android:textStyle="bold"
-            android:visibility="gone" />
+            android:visibility="gone"/>
+
     </LinearLayout>
 </ScrollView>
