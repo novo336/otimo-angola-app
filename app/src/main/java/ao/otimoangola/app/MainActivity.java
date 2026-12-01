@@ -4,6 +4,7 @@ package ao.otimoangola.app;
 import android.app.Activity;
 import android.os.Bundle;
 import android.view.View;
+import android.view.MotionEvent;
 import android.widget.TextView;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -32,6 +33,7 @@ public class MainActivity extends Activity {
         );
     }
 
+    // CLIQUES E EFEITOS DE TOQUE
     void on(String n, Runnable r) {
         int i = id(n);
 
@@ -39,6 +41,30 @@ public class MainActivity extends Activity {
             View v = findViewById(i);
 
             if (v != null) {
+
+                v.setOnTouchListener((view, event) -> {
+
+                    if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                        view.animate()
+                                .scaleX(0.96f)
+                                .scaleY(0.96f)
+                                .setDuration(90)
+                                .start();
+
+                    } else if (
+                            event.getAction() == MotionEvent.ACTION_UP ||
+                            event.getAction() == MotionEvent.ACTION_CANCEL
+                    ) {
+                        view.animate()
+                                .scaleX(1f)
+                                .scaleY(1f)
+                                .setDuration(110)
+                                .start();
+                    }
+
+                    return false;
+                });
+
                 v.setOnClickListener(x -> r.run());
             }
         }
