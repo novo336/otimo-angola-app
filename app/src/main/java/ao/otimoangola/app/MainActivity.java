@@ -333,7 +333,8 @@ public class MainActivity extends Activity {
 
         String[] opcoes = {
                 "Consultar pedidos disponíveis",
-                "Cadastro de motorista"
+                "Cadastro de motorista",
+                "Meu perfil de motorista"
         };
 
         new AlertDialog.Builder(this)
@@ -342,11 +343,49 @@ public class MainActivity extends Activity {
 
                     if (escolha == 0) {
                         painelMotorista();
-                    } else {
+                    } else if (escolha == 1) {
                         motorista();
+                    } else {
+                        perfilMotorista();
                     }
                 })
                 .setNegativeButton("Voltar", null)
+                .show();
+    }
+
+    // PERFIL LOCAL DO MOTORISTA
+    void perfilMotorista() {
+
+        JSONObject dados = MotoristaLocal.obter(this);
+
+        if (dados == null) {
+
+            new AlertDialog.Builder(this)
+                    .setTitle("Perfil do motorista")
+                    .setMessage(
+                            "Ainda não existe um cadastro de motorista neste dispositivo."
+                    )
+                    .setPositiveButton("Cadastrar", (dialog, which) ->
+                            motorista()
+                    )
+                    .setNegativeButton("Voltar", null)
+                    .show();
+
+            return;
+        }
+
+        String detalhes =
+                "Nome: " + dados.optString("nome") +
+                "\nTelefone: " + dados.optString("telefone") +
+                "\nMatrícula: " + dados.optString("matricula") +
+                "\nViatura: " + dados.optString("tipoViatura") +
+                "\n\nEstado da candidatura: " +
+                dados.optString("estado", "Em análise");
+
+        new AlertDialog.Builder(this)
+                .setTitle("Meu perfil de motorista")
+                .setMessage(detalhes)
+                .setPositiveButton("Fechar", null)
                 .show();
     }
 
@@ -634,7 +673,7 @@ public class MainActivity extends Activity {
         on("btnEnviarKyc", this::validarMotorista);
     }
 
-    // VALIDAR CADASTRO DO MOTORISTA
+    // VALIDAR E GUARDAR CADASTRO DO MOTORISTA
     void validarMotorista() {
 
         EditText nome = findViewById(id("editNomeMotorista"));
@@ -688,8 +727,34 @@ public class MainActivity extends Activity {
             return;
         }
 
-        Toast.makeText(this,
-                "Dados preenchidos com sucesso! Próxima etapa: envio seguro para verificação KYC.",
-                Toast.LENGTH_LONG).show();
+        boolean guardado = MotoristaLocal.guardar(
+                this,
+                nomeMotorista,
+                telefoneMotorista,
+                matricula,
+                tipoViatura
+        );
+
+        if (guardado) {
+
+            new AlertDialog.Builder(this)
+                    .setTitle("Cadastro guardado")
+                    .setMessage(
+                            "Os teus dados básicos foram guardados neste dispositivo.\n\n" +
+                            "Estado da candidatura: Em análise.\n\n" +
+                            "A verificação KYC ainda não foi enviada para um servidor."
+                    )
+                    .setPositiveButton("Ver meu perfil", (dialog, which) ->
+                            perfilMotorista()
+                    )
+                    .setNegativeButton("Fechar", null)
+                    .show();
+
+        } else {
+
+            Toast.makeText(this,
+                    "Não foi possível guardar o cadastro.",
+                    Toast.LENGTH_LONG).show();
+        }
     }
 }
