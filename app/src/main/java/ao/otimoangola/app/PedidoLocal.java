@@ -16,7 +16,7 @@ public final class PedidoLocal {
     private PedidoLocal() {
     }
 
-    // GUARDAR UM NOVO PEDIDO
+    // GUARDAR NOVO PEDIDO
     public static void guardar(
             Context context,
             String servico,
@@ -43,12 +43,11 @@ public final class PedidoLocal {
             pedido.put("destino", destino);
             pedido.put("distancia", distancia);
             pedido.put("total", total);
-            pedido.put("estado", "Pedido recebido");
+            pedido.put("estado", "Pendente");
             pedido.put("data", System.currentTimeMillis());
 
             pedidos.put(pedido);
 
-            // Manter apenas os 30 pedidos mais recentes
             JSONArray recentes = new JSONArray();
 
             int inicio = Math.max(0, pedidos.length() - LIMITE);
@@ -66,7 +65,7 @@ public final class PedidoLocal {
         }
     }
 
-    // CARREGAR HISTÓRICO
+    // LISTAR PEDIDOS
     public static JSONArray listar(Context context) {
 
         SharedPreferences prefs = context.getSharedPreferences(
@@ -81,5 +80,48 @@ public final class PedidoLocal {
         } catch (Exception e) {
             return new JSONArray();
         }
+    }
+
+    // CANCELAR PEDIDO
+    public static boolean cancelar(
+            Context context,
+            String pedidoId
+    ) {
+        JSONArray pedidos = listar(context);
+        boolean encontrado = false;
+
+        for (int i = 0; i < pedidos.length(); i++) {
+
+            JSONObject pedido = pedidos.optJSONObject(i);
+
+            if (pedido == null) continue;
+
+            if (pedidoId.equals(pedido.optString("id"))) {
+
+                String estado = pedido.optString("estado", "");
+
+                if (!"Pendente".equalsIgnoreCase(estado)) {
+                    return false;
+                }
+
+                try {
+                    pedido.put("estado", "Cancelado");
+                    encontrado = true;
+                } catch (Exception e) {
+                    return false;
+                }
+
+                break;
+            }
+        }
+
+        if (encontrado) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .edit()
+                    .putString(CHAVE, pedidos.toString())
+                    .apply();
+        }
+
+        return encontrado;
     }
 }
