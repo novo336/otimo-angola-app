@@ -44,12 +44,15 @@ public final class PedidoLocal {
             pedido.put("distancia", distancia);
             pedido.put("total", total);
             pedido.put("estado", "Pendente");
+            pedido.put("motoristaNome", "");
+            pedido.put("motoristaTelefone", "");
+            pedido.put("motoristaMatricula", "");
+            pedido.put("motoristaViatura", "");
             pedido.put("data", System.currentTimeMillis());
 
             pedidos.put(pedido);
 
             JSONArray recentes = new JSONArray();
-
             int inicio = Math.max(0, pedidos.length() - LIMITE);
 
             for (int i = inicio; i < pedidos.length(); i++) {
@@ -82,13 +85,16 @@ public final class PedidoLocal {
         }
     }
 
-    // CANCELAR PEDIDO
-    public static boolean cancelar(
+    // ACEITAR PEDIDO
+    public static boolean aceitar(
             Context context,
-            String pedidoId
+            String pedidoId,
+            String nome,
+            String telefone,
+            String matricula,
+            String viatura
     ) {
         JSONArray pedidos = listar(context);
-        boolean encontrado = false;
 
         for (int i = 0; i < pedidos.length(); i++) {
 
@@ -98,30 +104,92 @@ public final class PedidoLocal {
 
             if (pedidoId.equals(pedido.optString("id"))) {
 
-                String estado = pedido.optString("estado", "");
-
-                if (!"Pendente".equalsIgnoreCase(estado)) {
+                if (!"Pendente".equalsIgnoreCase(
+                        pedido.optString("estado"))) {
                     return false;
                 }
 
                 try {
-                    pedido.put("estado", "Cancelado");
-                    encontrado = true;
+                    pedido.put("estado", "Aceite");
+                    pedido.put("motoristaNome", nome);
+                    pedido.put("motoristaTelefone", telefone);
+                    pedido.put("motoristaMatricula", matricula);
+                    pedido.put("motoristaViatura", viatura);
+
+                    guardarLista(context, pedidos);
+                    return true;
+
                 } catch (Exception e) {
                     return false;
                 }
-
-                break;
             }
         }
 
-        if (encontrado) {
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                    .edit()
-                    .putString(CHAVE, pedidos.toString())
-                    .apply();
+        return false;
+    }
+
+    // CONCLUIR PEDIDO
+    public static boolean concluir(
+            Context context,
+            String pedidoId
+    ) {
+        return alterarEstado(context, pedidoId, "Aceite", "Concluído");
+    }
+
+    // CANCELAR PEDIDO
+    public static boolean cancelar(
+            Context context,
+            String pedidoId
+    ) {
+        return alterarEstado(context, pedidoId, "Pendente", "Cancelado");
+    }
+
+    // ALTERAR ESTADO
+    private static boolean alterarEstado(
+            Context context,
+            String pedidoId,
+            String estadoAtual,
+            String novoEstado
+    ) {
+        JSONArray pedidos = listar(context);
+
+        for (int i = 0; i < pedidos.length(); i++) {
+
+            JSONObject pedido = pedidos.optJSONObject(i);
+
+            if (pedido == null) continue;
+
+            if (pedidoId.equals(pedido.optString("id"))) {
+
+                if (!estadoAtual.equalsIgnoreCase(
+                        pedido.optString("estado"))) {
+                    return false;
+                }
+
+                try {
+                    pedido.put("estado", novoEstado);
+                    guardarLista(context, pedidos);
+                    return true;
+
+                } catch (Exception e) {
+                    return false;
+                }
+            }
         }
 
-        return encontrado;
+        return false;
+    }
+
+    // GUARDAR LISTA ATUALIZADA
+    private static void guardarLista(
+            Context context,
+            JSONArray pedidos
+    ) {
+        context.getSharedPreferences(
+                PREFS,
+                Context.MODE_PRIVATE
+        ).edit()
+                .putString(CHAVE, pedidos.toString())
+                .apply();
     }
 }
