@@ -3,6 +3,7 @@ package ao.otimoangola.app;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.content.Intent;
 import android.view.View;
 import android.view.MotionEvent;
 import android.widget.TextView;
@@ -41,7 +42,6 @@ public class MainActivity extends Activity {
             View v = findViewById(i);
 
             if (v != null) {
-
                 v.setOnTouchListener((view, event) -> {
 
                     if (event.getAction() == MotionEvent.ACTION_DOWN) {
@@ -108,8 +108,6 @@ public class MainActivity extends Activity {
         });
 
         on("btnMotorista", this::motorista);
-
-        // ABRIR PERFIL
         on("btnPerfil", this::perfil);
     }
 
@@ -118,13 +116,17 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_perfil);
         animarTela();
 
+        TextView nome = findViewById(id("txtNomePerfil"));
         TextView email = findViewById(id("txtEmailPerfil"));
+        TextView telefone = findViewById(id("txtTelefonePerfil"));
 
-        if (email != null) {
-            email.setText("Conta autenticada no ÓTIMO ANGOLA");
+        if (nome != null) {
+            nome.setText("Minha conta ÓTIMO");
         }
 
-        TextView telefone = findViewById(id("txtTelefonePerfil"));
+        if (email != null) {
+            email.setText("A consultar email...");
+        }
 
         if (telefone != null) {
             telefone.setText(
@@ -138,14 +140,70 @@ public class MainActivity extends Activity {
 
         on("btnEditarPerfil", () -> {
             Toast.makeText(this,
-                    "A edição de perfil será ativada na próxima etapa.",
+                    "A edição de informações será a próxima funcionalidade.",
                     Toast.LENGTH_LONG).show();
         });
 
-        on("btnTerminarSessao", () -> {
-            Toast.makeText(this,
-                    "A ligação ao encerramento seguro da sessão será ativada na próxima etapa.",
-                    Toast.LENGTH_LONG).show();
+        on("btnTerminarSessao", this::sairDaConta);
+
+        // CONSULTAR PERFIL REAL
+        SupabaseAuth.obterPerfil(this, (sucesso, resposta) -> {
+
+            if (isFinishing() || isDestroyed()) return;
+
+            if (sucesso) {
+
+                String emailReal = resposta.optString("email", "");
+
+                if (email != null) {
+                    email.setText(
+                            emailReal.isEmpty()
+                                    ? "Email não disponível"
+                                    : emailReal
+                    );
+                }
+
+                if (nome != null && !emailReal.isEmpty()) {
+                    nome.setText("Utilizador autenticado");
+                }
+
+            } else {
+
+                if (email != null) {
+                    email.setText("Não foi possível carregar o email");
+                }
+
+                Toast.makeText(this,
+                        resposta.optString(
+                                "message",
+                                "Erro ao consultar perfil."
+                        ),
+                        Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    // TERMINAR SESSÃO
+    void sairDaConta() {
+
+        Toast.makeText(this,
+                "A terminar sessão...",
+                Toast.LENGTH_SHORT).show();
+
+        SupabaseAuth.terminarSessao(this, (sucesso, resposta) -> {
+
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    AuthActivity.class
+            );
+
+            intent.setFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK |
+                    Intent.FLAG_ACTIVITY_CLEAR_TASK
+            );
+
+            startActivity(intent);
+            finish();
         });
     }
 
