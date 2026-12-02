@@ -13,30 +13,26 @@ public final class PedidoLocal {
     private static final String CHAVE = "lista_pedidos";
     private static final int LIMITE = 30;
 
-    private PedidoLocal() {
-    }
+    private PedidoLocal() {}
 
-    // GUARDAR NOVO PEDIDO
-    public static void guardar(
+    // CRIAR E GUARDAR PEDIDO
+    public static String guardar(
             Context context,
             String servico,
             String telefone,
             String origem,
             String destino,
-            int distancia,
-            int total
-    ) {
-        SharedPreferences prefs = context.getSharedPreferences(
-                PREFS,
-                Context.MODE_PRIVATE
-        );
+            double distancia,
+            double total) {
 
-        JSONArray pedidos = listar(context);
+        JSONArray lista = listar(context);
+
+        JSONObject pedido = new JSONObject();
+
+        String id = "OA-" + System.currentTimeMillis();
 
         try {
-            JSONObject pedido = new JSONObject();
-
-            pedido.put("id", "OA-" + System.currentTimeMillis());
+            pedido.put("id", id);
             pedido.put("servico", servico);
             pedido.put("telefone", telefone);
             pedido.put("origem", origem);
@@ -44,104 +40,119 @@ public final class PedidoLocal {
             pedido.put("distancia", distancia);
             pedido.put("total", total);
             pedido.put("estado", "Pendente");
-            pedido.put("motoristaNome", "");
-            pedido.put("motoristaTelefone", "");
-            pedido.put("motoristaMatricula", "");
-            pedido.put("motoristaViatura", "");
+            pedido.put("motorista", "");
+            pedido.put("telefoneMotorista", "");
+            pedido.put("matricula", "");
+            pedido.put("viatura", "");
+            pedido.put("motorista_id", "");
             pedido.put("data", System.currentTimeMillis());
 
-            pedidos.put(pedido);
+            lista.put(pedido);
 
-            JSONArray recentes = new JSONArray();
-            int inicio = Math.max(0, pedidos.length() - LIMITE);
-
-            for (int i = inicio; i < pedidos.length(); i++) {
-                recentes.put(pedidos.getJSONObject(i));
+            while (lista.length() > LIMITE) {
+                lista.remove(0);
             }
 
-            prefs.edit()
-                    .putString(CHAVE, recentes.toString())
-                    .apply();
+            guardarLista(context, lista);
 
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        } catch (Exception ignored) {}
+
+        return id;
     }
 
     // LISTAR PEDIDOS
     public static JSONArray listar(Context context) {
 
-        SharedPreferences prefs = context.getSharedPreferences(
-                PREFS,
-                Context.MODE_PRIVATE
-        );
-
-        String dados = prefs.getString(CHAVE, "[]");
+        String texto = context.getApplicationContext()
+                .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(CHAVE, "[]");
 
         try {
-            return new JSONArray(dados);
+            return new JSONArray(texto);
         } catch (Exception e) {
             return new JSONArray();
         }
     }
 
-    // ACEITAR PEDIDO
+    // ACEITAR PEDIDO E ASSOCIAR AO MOTORISTA
     public static boolean aceitar(
             Context context,
             String pedidoId,
             String nome,
             String telefone,
             String matricula,
-            String viatura
-    ) {
-        JSONArray pedidos = listar(context);
+            String viatura) {
 
-        for (int i = 0; i < pedidos.length(); i++) {
+        JSONArray lista = listar(context);
 
-            JSONObject pedido = pedidos.optJSONObject(i);
+        JSONObject motorista = MotoristaLocal.obter(context);
 
-            if (pedido == null) continue;
+        if (motorista == null) {
+            return false;
+        }
 
-            if (pedidoId.equals(pedido.optString("id"))) {
+        String motoristaId = motorista.optString("auth_user_id", "");
 
-                if (!"Pendente".equalsIgnoreCase(
-                        pedido.optString("estado"))) {
-                    return false;
-                }
+        for (int i = 0; i < lista.length(); i++) {
 
-                try {
-                    pedido.put("estado", "Aceite");
-                    pedido.put("motoristaNome", nome);
-                    pedido.put("motoristaTelefone", telefone);
-                    pedido.put("motoristaMatricula", matricula);
-                    pedido.put("motoristaViatura", viatura);
+            JSONObject pedido = lista.optJSONObject(i);
 
-                    guardarLista(context, pedidos);
-                    return true;
+            if (pedido == null) {
+                continue;
+            }
 
-                } catch (Exception e) {
-                    return false;
-                }
+            if (!pedidoId.equals(pedido.optString("id"))) {
+                continue;
+            }
+
+            if (!"Pendente".equalsIgnoreCase(
+                    pedido.optString("estado"))) {
+                return false;
+            }
+
+            try {
+                pedido.put("estado", "Aceite");
+                pedido.put("motorista", nome);
+                pedido.put("telefoneMotorista", telefone);
+                pedido.put("matricula", matricula);
+                pedido.put("viatura", viatura);
+                pedido.put("motorista_id", motoristaId);
+
+                guardarLista(context, lista);
+                return true;
+
+            } catch (Exception e) {
+                return false;
             }
         }
 
         return false;
     }
 
-    // CONCLUIR PEDIDO
+    // CONCLUIR VIAGEM
     public static boolean concluir(
             Context context,
-            String pedidoId
-    ) {
-        return alterarEstado(context, pedidoId, "Aceite", "Concluído");
+            String pedidoId) {
+
+        return alterarEstado(
+                context,
+                pedidoId,
+                "Aceite",
+                "Concluído"
+        );
     }
 
     // CANCELAR PEDIDO
     public static boolean cancelar(
             Context context,
-            String pedidoId
-    ) {
-        return alterarEstado(context, pedidoId, "Pendente", "Cancelado");
+            String pedidoId) {
+
+        return alterarEstado(
+                context,
+                pedidoId,
+                "Pendente",
+                "Cancelado"
+        );
     }
 
     // ALTERAR ESTADO
@@ -149,47 +160,49 @@ public final class PedidoLocal {
             Context context,
             String pedidoId,
             String estadoAtual,
-            String novoEstado
-    ) {
-        JSONArray pedidos = listar(context);
+            String novoEstado) {
 
-        for (int i = 0; i < pedidos.length(); i++) {
+        JSONArray lista = listar(context);
 
-            JSONObject pedido = pedidos.optJSONObject(i);
+        for (int i = 0; i < lista.length(); i++) {
 
-            if (pedido == null) continue;
+            JSONObject pedido = lista.optJSONObject(i);
 
-            if (pedidoId.equals(pedido.optString("id"))) {
+            if (pedido == null) {
+                continue;
+            }
 
-                if (!estadoAtual.equalsIgnoreCase(
-                        pedido.optString("estado"))) {
-                    return false;
-                }
+            if (!pedidoId.equals(pedido.optString("id"))) {
+                continue;
+            }
 
-                try {
-                    pedido.put("estado", novoEstado);
-                    guardarLista(context, pedidos);
-                    return true;
+            if (!estadoAtual.equalsIgnoreCase(
+                    pedido.optString("estado"))) {
+                return false;
+            }
 
-                } catch (Exception e) {
-                    return false;
-                }
+            try {
+                pedido.put("estado", novoEstado);
+                guardarLista(context, lista);
+                return true;
+
+            } catch (Exception e) {
+                return false;
             }
         }
 
         return false;
     }
 
-    // GUARDAR LISTA ATUALIZADA
+    // GUARDAR LISTA
     private static void guardarLista(
             Context context,
-            JSONArray pedidos
-    ) {
-        context.getSharedPreferences(
-                PREFS,
-                Context.MODE_PRIVATE
-        ).edit()
-                .putString(CHAVE, pedidos.toString())
+            JSONArray lista) {
+
+        context.getApplicationContext()
+                .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit()
+                .putString(CHAVE, lista.toString())
                 .apply();
     }
 }
