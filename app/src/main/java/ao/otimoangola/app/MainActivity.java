@@ -108,6 +108,45 @@ public class MainActivity extends Activity {
         });
 
         on("btnMotorista", this::motorista);
+
+        // ABRIR PERFIL
+        on("btnPerfil", this::perfil);
+    }
+
+    // PERFIL DO CLIENTE
+    void perfil() {
+        setContentView(R.layout.activity_perfil);
+        animarTela();
+
+        TextView email = findViewById(id("txtEmailPerfil"));
+
+        if (email != null) {
+            email.setText("Conta autenticada no ÓTIMO ANGOLA");
+        }
+
+        TextView telefone = findViewById(id("txtTelefonePerfil"));
+
+        if (telefone != null) {
+            telefone.setText(
+                    telefoneCliente.isEmpty()
+                            ? "Telefone não informado"
+                            : "Telefone: " + telefoneCliente
+            );
+        }
+
+        on("btnVoltarPerfil", this::inicio);
+
+        on("btnEditarPerfil", () -> {
+            Toast.makeText(this,
+                    "A edição de perfil será ativada na próxima etapa.",
+                    Toast.LENGTH_LONG).show();
+        });
+
+        on("btnTerminarSessao", () -> {
+            Toast.makeText(this,
+                    "A ligação ao encerramento seguro da sessão será ativada na próxima etapa.",
+                    Toast.LENGTH_LONG).show();
+        });
     }
 
     // FORMULÁRIO DO CLIENTE
@@ -157,7 +196,6 @@ public class MainActivity extends Activity {
 
         telefoneCliente = et.getText().toString().trim();
         origem = eo.getText().toString().trim();
-
         destino = edest.getText().toString().trim();
 
         String distanciaTexto =
