@@ -1,134 +1,144 @@
 
-<LinearLayout
+<ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:background="@color/background_dark"
-    android:padding="20dp">
+    android:fillViewport="true"
+    android:clipToPadding="false"
+    android:scrollbars="vertical">
 
-    <!-- VOLTAR -->
-    <TextView
-        android:id="@+id/btnVoltarConfirmar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="←  Voltar"
-        android:textColor="@color/green_lime"
-        android:textSize="15sp"
-        android:textStyle="bold"
-        android:padding="10dp"/>
-
-    <!-- CABEÇALHO -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:text="ÓTIMO ANGOLA"
-        android:textColor="@color/green_lime"
-        android:textSize="11sp"
-        android:textStyle="bold"
-        android:letterSpacing="0.15"/>
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Confirme a sua viagem"
-        android:textColor="@color/white"
-        android:textSize="25sp"
-        android:textStyle="bold"/>
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:text="Confira os dados e o valor estimado antes de continuar."
-        android:textColor="@color/gray_text"
-        android:textSize="13sp"/>
-
-    <!-- RESUMO DA VIAGEM -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="26dp"
-        android:background="@drawable/card_background"
         android:orientation="vertical"
-        android:padding="18dp">
+        android:padding="20dp">
 
+        <!-- VOLTAR -->
+        <TextView
+            android:id="@+id/btnVoltarConfirmar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="←  Voltar"
+            android:textColor="@color/green_lime"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:padding="10dp"/>
+
+        <!-- CABEÇALHO -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="RESUMO DA VIAGEM"
+            android:layout_marginTop="24dp"
+            android:text="ÓTIMO ANGOLA"
             android:textColor="@color/green_lime"
             android:textSize="11sp"
             android:textStyle="bold"
-            android:letterSpacing="0.08"/>
+            android:letterSpacing="0.15"/>
 
         <TextView
-            android:id="@+id/txtDetalheViagem"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Confirme a sua viagem"
+            android:textColor="@color/white"
+            android:textSize="25sp"
+            android:textStyle="bold"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Confira os dados e o valor estimado antes de continuar."
+            android:textColor="@color/gray_text"
+            android:textSize="13sp"/>
+
+        <!-- RESUMO DA VIAGEM -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="26dp"
+            android:background="@drawable/card_background"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="RESUMO DA VIAGEM"
+                android:textColor="@color/green_lime"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.08"/>
+
+            <TextView
+                android:id="@+id/txtDetalheViagem"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Mudanças: Morro Bento → Kilamba"
+                android:textColor="@color/white"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:lineSpacingExtra="6dp"/>
+
+        </LinearLayout>
+
+        <!-- PREÇO E DISTRIBUIÇÃO -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Mudanças: Morro Bento → Kilamba"
-            android:textColor="@color/white"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:lineSpacingExtra="6dp"/>
+            android:background="@drawable/card_background"
+            android:orientation="vertical"
+            android:padding="18dp">
 
-    </LinearLayout>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ESTIMATIVA DE PREÇO"
+                android:textColor="@color/gray_text"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.08"/>
 
-    <!-- PREÇO E DISTRIBUIÇÃO -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:background="@drawable/card_background"
-        android:orientation="vertical"
-        android:padding="18dp">
+            <TextView
+                android:id="@+id/txtCalculo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="Calculando..."
+                android:textColor="@color/white"
+                android:textSize="14sp"
+                android:lineSpacingExtra="7dp"/>
 
+        </LinearLayout>
+
+        <!-- AVISO -->
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="ESTIMATIVA DE PREÇO"
-            android:textColor="@color/gray_text"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.08"/>
-
-        <TextView
-            android:id="@+id/txtCalculo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:text="Calculando..."
-            android:textColor="@color/white"
+            android:layout_marginTop="16dp"
+            android:text="O valor apresentado é uma estimativa da viagem."
+            android:textColor="@color/gray_text"
+            android:textSize="11sp"
+            android:gravity="center"/>
+
+        <!-- CONFIRMAR -->
+        <TextView
+            android:id="@+id/btnPagar"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_marginTop="22dp"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/button_primary_ripple"
+            android:text="CONFIRMAR PEDIDO  →"
+            android:gravity="center"
+            android:textStyle="bold"
+            android:textColor="@color/button_text"
             android:textSize="14sp"
-            android:lineSpacingExtra="7dp"/>
+            android:letterSpacing="0.04"/>
 
     </LinearLayout>
 
-    <!-- AVISO -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="O valor apresentado é uma estimativa da viagem."
-        android:textColor="@color/gray_text"
-        android:textSize="11sp"
-        android:gravity="center"/>
-
-    <!-- CONFIRMAR -->
-    <TextView
-        android:id="@+id/btnPagar"
-        android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:layout_marginTop="22dp"
-        android:background="@drawable/button_primary_ripple"
-        android:text="CONFIRMAR PEDIDO  →"
-        android:gravity="center"
-        android:textStyle="bold"
-        android:textColor="@color/button_text"
-        android:textSize="14sp"
-        android:letterSpacing="0.04"/>
-
-</LinearLayout>
+</ScrollView>
