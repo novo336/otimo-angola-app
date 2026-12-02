@@ -10,6 +10,13 @@ import android.widget.TextView;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
 public class MainActivity extends Activity {
 
     String servico = "Mudanças";
@@ -24,6 +31,7 @@ public class MainActivity extends Activity {
     String tipoViatura = "";
 
     int d = 0;
+    int totalAtual = 0;
 
     final int PRECO_MINIMO = 35000;
     final int ACRESCIMO_KM = 1050;
@@ -70,7 +78,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    // ANIMAÇÃO SUAVE DE ENTRADA
+    // ANIMAÇÃO DE ENTRADA
     void animarTela() {
         View tela = findViewById(android.R.id.content);
         AnimacaoUI.entrar(tela);
@@ -111,7 +119,7 @@ public class MainActivity extends Activity {
         on("btnPerfil", this::perfil);
     }
 
-    // PERFIL DO CLIENTE
+    // PERFIL E HISTÓRICO
     void perfil() {
         setContentView(R.layout.activity_perfil);
         animarTela();
@@ -119,6 +127,7 @@ public class MainActivity extends Activity {
         TextView nome = findViewById(id("txtNomePerfil"));
         TextView email = findViewById(id("txtEmailPerfil"));
         TextView telefone = findViewById(id("txtTelefonePerfil"));
+        TextView historico = findViewById(id("txtHistoricoPedidos"));
 
         if (nome != null) {
             nome.setText("Minha conta ÓTIMO");
@@ -136,6 +145,8 @@ public class MainActivity extends Activity {
             );
         }
 
+        carregarHistorico(historico);
+
         on("btnVoltarPerfil", this::inicio);
 
         on("btnEditarPerfil", () -> {
@@ -146,13 +157,11 @@ public class MainActivity extends Activity {
 
         on("btnTerminarSessao", this::sairDaConta);
 
-        // CONSULTAR PERFIL REAL
         SupabaseAuth.obterPerfil(this, (sucesso, resposta) -> {
 
             if (isFinishing() || isDestroyed()) return;
 
             if (sucesso) {
-
                 String emailReal = resposta.optString("email", "");
 
                 if (email != null) {
@@ -168,19 +177,77 @@ public class MainActivity extends Activity {
                 }
 
             } else {
-
                 if (email != null) {
                     email.setText("Não foi possível carregar o email");
                 }
-
-                Toast.makeText(this,
-                        resposta.optString(
-                                "message",
-                                "Erro ao consultar perfil."
-                        ),
-                        Toast.LENGTH_LONG).show();
             }
         });
+    }
+
+    // CARREGAR HISTÓRICO
+    void carregarHistorico(TextView historico) {
+
+        if (historico == null) return;
+
+        JSONArray pedidos = PedidoLocal.listar(this);
+
+        if (pedidos.length() == 0) {
+            historico.setText(
+                    "Ainda não tens pedidos registados.\n\n" +
+                    "Quando confirmares um pedido, ele aparecerá aqui."
+            );
+            return;
+        }
+
+        StringBuilder texto = new StringBuilder();
+
+        for (int i = pedidos.length() - 1; i >= 0; i--) {
+
+            JSONObject pedido = pedidos.optJSONObject(i);
+
+            if (pedido == null) continue;
+
+            String data = new SimpleDateFormat(
+                    "dd/MM/yyyy HH:mm",
+                    Locale.getDefault()
+            ).format(new Date(pedido.optLong("data")));
+
+            texto.append("PEDIDO ")
+                    .append(pedido.optString("id"))
+                    .append("\n");
+
+            texto.append("Serviço: ")
+                    .append(pedido.optString("servico"))
+                    .append("\n");
+
+            texto.append("Origem: ")
+                    .append(pedido.optString("origem"))
+                    .append("\n");
+
+            texto.append("Destino: ")
+                    .append(pedido.optString("destino"))
+                    .append("\n");
+
+            texto.append("Distância: ")
+                    .append(pedido.optInt("distancia"))
+                    .append(" km\n");
+
+            texto.append("Valor: ")
+                    .append(pedido.optInt("total"))
+                    .append(" Kz\n");
+
+            texto.append("Estado: ")
+                    .append(pedido.optString("estado"))
+                    .append("\n");
+
+            texto.append("Data: ")
+                    .append(data)
+                    .append("\n\n");
+
+            texto.append("------------------------------\n\n");
+        }
+
+        historico.setText(texto.toString());
     }
 
     // TERMINAR SESSÃO
@@ -311,9 +378,10 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_reserva);
         animarTela();
 
-        int total = PRECO_MINIMO + ACRESCIMO_KM * d;
-        int comissao = total * 10 / 100;
-        int motorista = total - comissao;
+        totalAtual = PRECO_MINIMO + ACRESCIMO_KM * d;
+
+        int comissao = totalAtual * 10 / 100;
+        int motorista = totalAtual - comissao;
 
         TextView a = findViewById(id("txtDetalheViagem"));
 
@@ -335,8 +403,8 @@ public class MainActivity extends Activity {
                     "Base: " + PRECO_MINIMO + " Kz\n" +
                     d + " km x " + ACRESCIMO_KM +
                     " = " + (d * ACRESCIMO_KM) + " Kz\n\n" +
-                    "TOTAL: " + total + " Kz\n\n" +
-                    "Cliente paga: " + total + " Kz\n" +
+                    "TOTAL: " + totalAtual + " Kz\n\n" +
+                    "Cliente paga: " + totalAtual + " Kz\n" +
                     "Motorista recebe 90%: " +
                     motorista + " Kz\n" +
                     "ÓTIMO recebe 10%: " +
@@ -348,8 +416,19 @@ public class MainActivity extends Activity {
         on("btnPagar", this::sucesso);
     }
 
-    // SERVIÇO CONCLUÍDO
+    // REGISTAR PEDIDO LOCALMENTE
     void sucesso() {
+
+        PedidoLocal.guardar(
+                this,
+                servico,
+                telefoneCliente,
+                origem,
+                destino,
+                d,
+                totalAtual
+        );
+
         setContentView(R.layout.activity_sucesso);
         animarTela();
 
@@ -365,7 +444,7 @@ public class MainActivity extends Activity {
         on("btnVoltarRastreio", this::sucesso);
     }
 
-    // ABRIR CADASTRO DO MOTORISTA
+    // CADASTRO DO MOTORISTA
     void motorista() {
         setContentView(R.layout.activity_motorista);
         animarTela();
