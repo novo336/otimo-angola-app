@@ -8,15 +8,17 @@ import org.json.JSONObject;
 
 public final class PedidoEstatisticas {
 
-    private PedidoEstatisticas() {
-    }
+    private PedidoEstatisticas() {}
 
+    // CALCULAR ESTATÍSTICAS DO MOTORISTA AUTENTICADO
     public static JSONObject calcular(Context context) {
 
         JSONObject resultado = new JSONObject();
         JSONArray pedidos = PedidoLocal.listar(context);
 
-        int total = pedidos.length();
+        String motoristaId = MotoristaLocal.obterIdConta(context);
+
+        int total = 0;
         int pendentes = 0;
         int aceites = 0;
         int concluidos = 0;
@@ -28,7 +30,22 @@ public final class PedidoEstatisticas {
 
             JSONObject pedido = pedidos.optJSONObject(i);
 
-            if (pedido == null) continue;
+            if (pedido == null) {
+                continue;
+            }
+
+            String idAssociado = pedido.optString(
+                    "motorista_id",
+                    ""
+            );
+
+            // Ignorar viagens de outros motoristas
+            if (motoristaId.isEmpty()
+                    || !motoristaId.equals(idAssociado)) {
+                continue;
+            }
+
+            total++;
 
             String estado = pedido.optString("estado", "");
             int valor = pedido.optInt("total", 0);
@@ -58,26 +75,44 @@ public final class PedidoEstatisticas {
             resultado.put("valorConcluido", valorConcluido);
             resultado.put("ganhoMotorista", ganhoMotorista);
 
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        } catch (Exception ignored) {}
 
         return resultado;
     }
 
+    // APRESENTAR RESUMO
     public static String resumo(Context context) {
 
         JSONObject dados = calcular(context);
 
-        return "ESTATÍSTICAS DAS VIAGENS\n\n" +
-                "Total de pedidos: " + dados.optInt("total") +
-                "\nPendentes: " + dados.optInt("pendentes") +
-                "\nAceites: " + dados.optInt("aceites") +
-                "\nConcluídos: " + dados.optInt("concluidos") +
-                "\nCancelados: " + dados.optInt("cancelados") +
-                "\n\nValor das viagens concluídas: " +
-                dados.optInt("valorConcluido") + " Kz" +
-                "\nGanho do motorista (90%): " +
-                dados.optInt("ganhoMotorista") + " Kz";
+        return "ESTATÍSTICAS DAS MINHAS VIAGENS\n\n"
+                + "Total de viagens: "
+                + dados.optInt("total") + "\n\n"
+
+                + "Pendentes: "
+                + dados.optInt("pendentes") + "\n"
+
+                + "Aceites: "
+                + dados.optInt("aceites") + "\n"
+
+                + "Concluídas: "
+                + dados.optInt("concluidos") + "\n"
+
+                + "Canceladas: "
+                + dados.optInt("cancelados") + "\n\n"
+
+                + "Valor das viagens concluídas: "
+                + String.format(
+                        java.util.Locale.US,
+                        "%,d Kz",
+                        dados.optInt("valorConcluido")
+                ) + "\n"
+
+                + "Ganho do motorista (90%): "
+                + String.format(
+                        java.util.Locale.US,
+                        "%,d Kz",
+                        dados.optInt("ganhoMotorista")
+                );
     }
 }
