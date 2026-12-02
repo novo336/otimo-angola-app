@@ -2,12 +2,14 @@
 package ao.otimoangola.app;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.os.Bundle;
 import android.content.Intent;
 import android.view.View;
 import android.view.MotionEvent;
 import android.widget.TextView;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import org.json.JSONArray;
@@ -115,11 +117,11 @@ public class MainActivity extends Activity {
             form();
         });
 
-        on("btnMotorista", this::motorista);
+        on("btnMotorista", this::menuMotorista);
         on("btnPerfil", this::perfil);
     }
 
-    // PERFIL E HISTÓRICO
+    // PERFIL DO CLIENTE
     void perfil() {
         setContentView(R.layout.activity_perfil);
         animarTela();
@@ -127,7 +129,9 @@ public class MainActivity extends Activity {
         TextView nome = findViewById(id("txtNomePerfil"));
         TextView email = findViewById(id("txtEmailPerfil"));
         TextView telefone = findViewById(id("txtTelefonePerfil"));
-        TextView historico = findViewById(id("txtHistoricoPedidos"));
+        LinearLayout historico = findViewById(
+                id("layoutHistoricoPedidos")
+        );
 
         if (nome != null) {
             nome.setText("Minha conta ÓTIMO");
@@ -175,7 +179,6 @@ public class MainActivity extends Activity {
                 if (nome != null && !emailReal.isEmpty()) {
                     nome.setText("Utilizador autenticado");
                 }
-
             } else {
                 if (email != null) {
                     email.setText("Não foi possível carregar o email");
@@ -184,22 +187,31 @@ public class MainActivity extends Activity {
         });
     }
 
-    // CARREGAR HISTÓRICO
-    void carregarHistorico(TextView historico) {
+    // HISTÓRICO EM CARTÕES
+    void carregarHistorico(LinearLayout historico) {
 
         if (historico == null) return;
+
+        historico.removeAllViews();
 
         JSONArray pedidos = PedidoLocal.listar(this);
 
         if (pedidos.length() == 0) {
-            historico.setText(
+
+            TextView vazio = new TextView(this);
+            vazio.setText(
                     "Ainda não tens pedidos registados.\n\n" +
                     "Quando confirmares um pedido, ele aparecerá aqui."
             );
+            vazio.setTextColor(
+                    getResources().getColor(R.color.gray_text)
+            );
+            vazio.setTextSize(14);
+            vazio.setPadding(8, 20, 8, 20);
+
+            historico.addView(vazio);
             return;
         }
-
-        StringBuilder texto = new StringBuilder();
 
         for (int i = pedidos.length() - 1; i >= 0; i--) {
 
@@ -207,47 +219,216 @@ public class MainActivity extends Activity {
 
             if (pedido == null) continue;
 
-            String data = new SimpleDateFormat(
-                    "dd/MM/yyyy HH:mm",
-                    Locale.getDefault()
-            ).format(new Date(pedido.optLong("data")));
+            final JSONObject selecionado = pedido;
 
-            texto.append("PEDIDO ")
-                    .append(pedido.optString("id"))
-                    .append("\n");
+            TextView cartao = new TextView(this);
 
-            texto.append("Serviço: ")
-                    .append(pedido.optString("servico"))
-                    .append("\n");
+            String texto =
+                    pedido.optString("servico") +
+                    "\n" + pedido.optString("origem") +
+                    " → " + pedido.optString("destino") +
+                    "\n" + pedido.optInt("total") + " Kz" +
+                    "\nEstado: " + pedido.optString("estado") +
+                    "\n\nTOCA PARA VER DETALHES";
 
-            texto.append("Origem: ")
-                    .append(pedido.optString("origem"))
-                    .append("\n");
+            cartao.setText(texto);
+            cartao.setTextColor(
+                    getResources().getColor(R.color.white)
+            );
+            cartao.setTextSize(14);
+            cartao.setPadding(18, 18, 18, 18);
+            cartao.setBackgroundResource(
+                    R.drawable.card_background
+            );
 
-            texto.append("Destino: ")
-                    .append(pedido.optString("destino"))
-                    .append("\n");
+            LinearLayout.LayoutParams parametros =
+                    new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                    );
 
-            texto.append("Distância: ")
-                    .append(pedido.optInt("distancia"))
-                    .append(" km\n");
+            parametros.bottomMargin = 14;
 
-            texto.append("Valor: ")
-                    .append(pedido.optInt("total"))
-                    .append(" Kz\n");
+            historico.addView(cartao, parametros);
 
-            texto.append("Estado: ")
-                    .append(pedido.optString("estado"))
-                    .append("\n");
+            cartao.setOnClickListener(v ->
+                    mostrarDetalhes(selecionado)
+            );
+        }
+    }
 
-            texto.append("Data: ")
-                    .append(data)
-                    .append("\n\n");
+    // DETALHES DO PEDIDO
+    void mostrarDetalhes(JSONObject pedido) {
 
-            texto.append("------------------------------\n\n");
+        String data = new SimpleDateFormat(
+                "dd/MM/yyyy HH:mm",
+                Locale.getDefault()
+        ).format(new Date(pedido.optLong("data")));
+
+        String detalhes =
+                "Referência: " + pedido.optString("id") +
+                "\n\nServiço: " + pedido.optString("servico") +
+                "\nTelefone: " + pedido.optString("telefone") +
+                "\nOrigem: " + pedido.optString("origem") +
+                "\nDestino: " + pedido.optString("destino") +
+                "\nDistância: " + pedido.optInt("distancia") + " km" +
+                "\nValor: " + pedido.optInt("total") + " Kz" +
+                "\nEstado: " + pedido.optString("estado") +
+                "\nData: " + data;
+
+        AlertDialog.Builder dialog = new AlertDialog.Builder(this);
+
+        dialog.setTitle("Detalhes do pedido");
+        dialog.setMessage(detalhes);
+        dialog.setNegativeButton("Fechar", (d, w) -> d.dismiss());
+
+        String estado = pedido.optString("estado", "");
+
+        if ("Pendente".equalsIgnoreCase(estado)) {
+
+            dialog.setPositiveButton(
+                    "Cancelar pedido",
+                    (d, w) -> confirmarCancelamento(
+                            pedido.optString("id")
+                    )
+            );
         }
 
-        historico.setText(texto.toString());
+        dialog.show();
+    }
+
+    // CONFIRMAR CANCELAMENTO
+    void confirmarCancelamento(String pedidoId) {
+
+        new AlertDialog.Builder(this)
+                .setTitle("Cancelar pedido?")
+                .setMessage(
+                        "Tens a certeza de que pretendes cancelar este pedido?"
+                )
+                .setNegativeButton("Não", null)
+                .setPositiveButton("Sim, cancelar", (dialog, which) -> {
+
+                    boolean cancelado = PedidoLocal.cancelar(
+                            this,
+                            pedidoId
+                    );
+
+                    if (cancelado) {
+                        Toast.makeText(this,
+                                "Pedido cancelado.",
+                                Toast.LENGTH_LONG).show();
+                    } else {
+                        Toast.makeText(this,
+                                "Não foi possível cancelar este pedido.",
+                                Toast.LENGTH_LONG).show();
+                    }
+
+                    perfil();
+                })
+                .show();
+    }
+
+    // MENU DO MOTORISTA
+    void menuMotorista() {
+
+        String[] opcoes = {
+                "Consultar pedidos disponíveis",
+                "Cadastro de motorista"
+        };
+
+        new AlertDialog.Builder(this)
+                .setTitle("Área do motorista")
+                .setItems(opcoes, (dialog, escolha) -> {
+
+                    if (escolha == 0) {
+                        painelMotorista();
+                    } else {
+                        motorista();
+                    }
+                })
+                .setNegativeButton("Voltar", null)
+                .show();
+    }
+
+    // PAINEL LOCAL DO MOTORISTA
+    void painelMotorista() {
+
+        JSONArray todos = PedidoLocal.listar(this);
+
+        JSONArray disponiveis = new JSONArray();
+
+        for (int i = 0; i < todos.length(); i++) {
+
+            JSONObject pedido = todos.optJSONObject(i);
+
+            if (pedido != null &&
+                    "Pendente".equalsIgnoreCase(
+                            pedido.optString("estado")
+                    )) {
+
+                disponiveis.put(pedido);
+            }
+        }
+
+        if (disponiveis.length() == 0) {
+
+            new AlertDialog.Builder(this)
+                    .setTitle("Pedidos disponíveis")
+                    .setMessage(
+                            "Não existem pedidos pendentes neste dispositivo."
+                    )
+                    .setPositiveButton("Fechar", null)
+                    .show();
+
+            return;
+        }
+
+        String[] titulos = new String[disponiveis.length()];
+
+        for (int i = 0; i < disponiveis.length(); i++) {
+
+            JSONObject pedido = disponiveis.optJSONObject(i);
+
+            titulos[i] =
+                    pedido.optString("servico") +
+                    "\n" + pedido.optString("origem") +
+                    " → " + pedido.optString("destino") +
+                    "\n" + pedido.optInt("total") + " Kz";
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Pedidos disponíveis")
+                .setItems(titulos, (dialog, escolha) -> {
+
+                    JSONObject pedido =
+                            disponiveis.optJSONObject(escolha);
+
+                    if (pedido != null) {
+                        mostrarDetalhesMotorista(pedido);
+                    }
+                })
+                .setNegativeButton("Voltar", null)
+                .show();
+    }
+
+    // DETALHES VISUALIZADOS PELO MOTORISTA
+    void mostrarDetalhesMotorista(JSONObject pedido) {
+
+        String detalhes =
+                "Serviço: " + pedido.optString("servico") +
+                "\nTelefone do cliente: " +
+                pedido.optString("telefone") +
+                "\nOrigem: " + pedido.optString("origem") +
+                "\nDestino: " + pedido.optString("destino") +
+                "\nDistância: " + pedido.optInt("distancia") + " km" +
+                "\nValor: " + pedido.optInt("total") + " Kz" +
+                "\nEstado: " + pedido.optString("estado");
+
+        new AlertDialog.Builder(this)
+                .setTitle("Pedido disponível")
+                .setMessage(detalhes)
+                .setPositiveButton("Fechar", null)
+                .show();
     }
 
     // TERMINAR SESSÃO
