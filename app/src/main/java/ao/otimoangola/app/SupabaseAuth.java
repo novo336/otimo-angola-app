@@ -128,31 +128,11 @@ public final class SupabaseAuth {
                         ? conexao.getInputStream()
                         : conexao.getErrorStream();
 
-                StringBuilder texto = new StringBuilder();
-
-                if (fluxo != null) {
-                    try (BufferedReader leitor =
-                                 new BufferedReader(
-                                         new InputStreamReader(
-                                                 fluxo,
-                                                 StandardCharsets.UTF_8))) {
-
-                        String linha;
-
-                        while ((linha = leitor.readLine()) != null) {
-                            texto.append(linha);
-                        }
-                    }
-                }
-
-                JSONObject resposta = texto.length() > 0
-                        ? new JSONObject(texto.toString())
-                        : new JSONObject();
+                JSONObject resposta = lerResposta(fluxo);
 
                 boolean sucesso = codigo >= 200 && codigo < 300;
 
                 if (sucesso) {
-
                     appContext.getSharedPreferences(
                             "OTIMO_AUTH",
                             Context.MODE_PRIVATE
@@ -160,21 +140,185 @@ public final class SupabaseAuth {
                             .putString("access_token", accessToken)
                             .putString("refresh_token", refreshToken)
                             .putString("user_id", resposta.optString("id"))
+                            .putString("email", resposta.optString("email"))
                             .apply();
                 }
 
                 entregar(callback, sucesso, resposta);
 
             } catch (Exception e) {
-
                 entregar(callback, false, erro(e.getMessage()));
+
+            } finally {
+                if (conexao != null) {
+                    conexao.disconnect();
+                }
+            }
+        });
+    }
+
+    // CONSULTAR DADOS DO UTILIZADOR AUTENTICADO
+    public static void obterPerfil(
+            Context context,
+            Callback callback) {
+
+        Context appContext = context.getApplicationContext();
+
+        EXECUTOR.execute(() -> {
+
+            HttpURLConnection conexao = null;
+
+            try {
+                String token = appContext.getSharedPreferences(
+                        "OTIMO_AUTH",
+                        Context.MODE_PRIVATE
+                ).getString("access_token", "");
+
+                if (token.isEmpty()) {
+                    entregar(
+                            callback,
+                            false,
+                            erro("Não existe uma sessão ativa.")
+                    );
+                    return;
+                }
+
+                URL url = new URL(authUrl() + "user");
+
+                conexao = (HttpURLConnection) url.openConnection();
+
+                conexao.setRequestMethod("GET");
+                conexao.setConnectTimeout(15000);
+                conexao.setReadTimeout(15000);
+
+                conexao.setRequestProperty(
+                        "apikey",
+                        SupabaseConfig.SUPABASE_KEY
+                );
+
+                conexao.setRequestProperty(
+                        "Authorization",
+                        "Bearer " + token
+                );
+
+                conexao.setRequestProperty(
+                        "Accept",
+                        "application/json"
+                );
+
+                int codigo = conexao.getResponseCode();
+
+                InputStream fluxo = codigo >= 200 && codigo < 300
+                        ? conexao.getInputStream()
+                        : conexao.getErrorStream();
+
+                JSONObject resposta = lerResposta(fluxo);
+
+                boolean sucesso = codigo >= 200 && codigo < 300;
+
+                if (sucesso) {
+                    appContext.getSharedPreferences(
+                            "OTIMO_AUTH",
+                            Context.MODE_PRIVATE
+                    ).edit()
+                            .putString("user_id", resposta.optString("id"))
+                            .putString("email", resposta.optString("email"))
+                            .apply();
+                }
+
+                entregar(callback, sucesso, resposta);
+
+            } catch (Exception e) {
+                entregar(callback, false, erro(e.getMessage()));
+
+            } finally {
+                if (conexao != null) {
+                    conexao.disconnect();
+                }
+            }
+        });
+    }
+
+    // TERMINAR SESSÃO
+    public static void terminarSessao(
+            Context context,
+            Callback callback) {
+
+        Context appContext = context.getApplicationContext();
+
+        EXECUTOR.execute(() -> {
+
+            HttpURLConnection conexao = null;
+
+            boolean servidorConfirmou = false;
+
+            try {
+                String token = appContext.getSharedPreferences(
+                        "OTIMO_AUTH",
+                        Context.MODE_PRIVATE
+                ).getString("access_token", "");
+
+                if (!token.isEmpty()) {
+
+                    URL url = new URL(authUrl() + "logout");
+
+                    conexao = (HttpURLConnection) url.openConnection();
+
+                    conexao.setRequestMethod("POST");
+                    conexao.setConnectTimeout(15000);
+                    conexao.setReadTimeout(15000);
+
+                    conexao.setRequestProperty(
+                            "apikey",
+                            SupabaseConfig.SUPABASE_KEY
+                    );
+
+                    conexao.setRequestProperty(
+                            "Authorization",
+                            "Bearer " + token
+                    );
+
+                    conexao.setRequestProperty(
+                            "Accept",
+                            "application/json"
+                    );
+
+                    int codigo = conexao.getResponseCode();
+
+                    servidorConfirmou =
+                            codigo >= 200 && codigo < 300;
+                }
+
+            } catch (Exception ignored) {
+
+                // A sessão local será encerrada mesmo sem internet.
 
             } finally {
 
                 if (conexao != null) {
                     conexao.disconnect();
                 }
+
+                appContext.getSharedPreferences(
+                        "OTIMO_AUTH",
+                        Context.MODE_PRIVATE
+                ).edit()
+                        .clear()
+                        .apply();
             }
+
+            JSONObject resposta = new JSONObject();
+
+            try {
+                resposta.put(
+                        "message",
+                        servidorConfirmou
+                                ? "Sessão terminada com sucesso."
+                                : "Sessão local terminada."
+                );
+            } catch (Exception ignored) {}
+
+            entregar(callback, true, resposta);
         });
     }
 
@@ -228,26 +372,7 @@ public final class SupabaseAuth {
                         ? conexao.getInputStream()
                         : conexao.getErrorStream();
 
-                StringBuilder texto = new StringBuilder();
-
-                if (fluxo != null) {
-                    try (BufferedReader leitor =
-                                 new BufferedReader(
-                                         new InputStreamReader(
-                                                 fluxo,
-                                                 StandardCharsets.UTF_8))) {
-
-                        String linha;
-
-                        while ((linha = leitor.readLine()) != null) {
-                            texto.append(linha);
-                        }
-                    }
-                }
-
-                JSONObject resposta = texto.length() > 0
-                        ? new JSONObject(texto.toString())
-                        : new JSONObject();
+                JSONObject resposta = lerResposta(fluxo);
 
                 boolean sucesso = codigo >= 200 && codigo < 300;
 
@@ -257,6 +382,10 @@ public final class SupabaseAuth {
 
                     String userId = usuario != null
                             ? usuario.optString("id")
+                            : "";
+
+                    String email = usuario != null
+                            ? usuario.optString("email")
                             : "";
 
                     appContext.getSharedPreferences(
@@ -272,22 +401,47 @@ public final class SupabaseAuth {
                                     resposta.optString("refresh_token")
                             )
                             .putString("user_id", userId)
+                            .putString("email", email)
                             .apply();
                 }
 
                 entregar(callback, sucesso, resposta);
 
             } catch (Exception e) {
-
                 entregar(callback, false, erro(e.getMessage()));
 
             } finally {
-
                 if (conexao != null) {
                     conexao.disconnect();
                 }
             }
         });
+    }
+
+    // LER RESPOSTA DO SERVIDOR
+    private static JSONObject lerResposta(InputStream fluxo)
+            throws Exception {
+
+        StringBuilder texto = new StringBuilder();
+
+        if (fluxo != null) {
+            try (BufferedReader leitor =
+                         new BufferedReader(
+                                 new InputStreamReader(
+                                         fluxo,
+                                         StandardCharsets.UTF_8))) {
+
+                String linha;
+
+                while ((linha = leitor.readLine()) != null) {
+                    texto.append(linha);
+                }
+            }
+        }
+
+        return texto.length() > 0
+                ? new JSONObject(texto.toString())
+                : new JSONObject();
     }
 
     // CRIAR MENSAGEM DE ERRO
