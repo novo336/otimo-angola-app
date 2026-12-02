@@ -44,7 +44,6 @@ public class MainActivity extends Activity {
         );
     }
 
-    // CLIQUES E EFEITOS DE TOQUE
     void on(String n, Runnable r) {
         int i = id(n);
 
@@ -55,21 +54,17 @@ public class MainActivity extends Activity {
                 v.setOnTouchListener((view, event) -> {
 
                     if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                        view.animate()
-                                .scaleX(0.96f)
+                        view.animate().scaleX(0.96f)
                                 .scaleY(0.96f)
-                                .setDuration(90)
-                                .start();
+                                .setDuration(90).start();
 
                     } else if (
                             event.getAction() == MotionEvent.ACTION_UP ||
                             event.getAction() == MotionEvent.ACTION_CANCEL
                     ) {
-                        view.animate()
-                                .scaleX(1f)
+                        view.animate().scaleX(1f)
                                 .scaleY(1f)
-                                .setDuration(110)
-                                .start();
+                                .setDuration(110).start();
                     }
 
                     return false;
@@ -80,7 +75,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    // ANIMAÇÃO DE ENTRADA
     void animarTela() {
         View tela = findViewById(android.R.id.content);
         AnimacaoUI.entrar(tela);
@@ -92,7 +86,7 @@ public class MainActivity extends Activity {
         inicio();
     }
 
-    // ECRÃ INICIAL
+    // INÍCIO
     void inicio() {
         setContentView(R.layout.activity_inicio);
         animarTela();
@@ -129,6 +123,7 @@ public class MainActivity extends Activity {
         TextView nome = findViewById(id("txtNomePerfil"));
         TextView email = findViewById(id("txtEmailPerfil"));
         TextView telefone = findViewById(id("txtTelefonePerfil"));
+
         LinearLayout historico = findViewById(
                 id("layoutHistoricoPedidos")
         );
@@ -153,11 +148,11 @@ public class MainActivity extends Activity {
 
         on("btnVoltarPerfil", this::inicio);
 
-        on("btnEditarPerfil", () -> {
-            Toast.makeText(this,
-                    "A edição de informações será a próxima funcionalidade.",
-                    Toast.LENGTH_LONG).show();
-        });
+        on("btnEditarPerfil", () ->
+                Toast.makeText(this,
+                        "A edição de informações será disponibilizada.",
+                        Toast.LENGTH_LONG).show()
+        );
 
         on("btnTerminarSessao", this::sairDaConta);
 
@@ -179,15 +174,14 @@ public class MainActivity extends Activity {
                 if (nome != null && !emailReal.isEmpty()) {
                     nome.setText("Utilizador autenticado");
                 }
-            } else {
-                if (email != null) {
-                    email.setText("Não foi possível carregar o email");
-                }
+
+            } else if (email != null) {
+                email.setText("Não foi possível carregar o email");
             }
         });
     }
 
-    // HISTÓRICO EM CARTÕES
+    // HISTÓRICO
     void carregarHistorico(LinearLayout historico) {
 
         if (historico == null) return;
@@ -197,18 +191,19 @@ public class MainActivity extends Activity {
         JSONArray pedidos = PedidoLocal.listar(this);
 
         if (pedidos.length() == 0) {
-
             TextView vazio = new TextView(this);
+
             vazio.setText(
                     "Ainda não tens pedidos registados.\n\n" +
                     "Quando confirmares um pedido, ele aparecerá aqui."
             );
+
             vazio.setTextColor(
                     getResources().getColor(R.color.gray_text)
             );
+
             vazio.setTextSize(14);
             vazio.setPadding(8, 20, 8, 20);
-
             historico.addView(vazio);
             return;
         }
@@ -218,8 +213,6 @@ public class MainActivity extends Activity {
             JSONObject pedido = pedidos.optJSONObject(i);
 
             if (pedido == null) continue;
-
-            final JSONObject selecionado = pedido;
 
             TextView cartao = new TextView(this);
 
@@ -237,9 +230,7 @@ public class MainActivity extends Activity {
             );
             cartao.setTextSize(14);
             cartao.setPadding(18, 18, 18, 18);
-            cartao.setBackgroundResource(
-                    R.drawable.card_background
-            );
+            cartao.setBackgroundResource(R.drawable.card_background);
 
             LinearLayout.LayoutParams parametros =
                     new LinearLayout.LayoutParams(
@@ -248,8 +239,9 @@ public class MainActivity extends Activity {
                     );
 
             parametros.bottomMargin = 14;
-
             historico.addView(cartao, parametros);
+
+            JSONObject selecionado = pedido;
 
             cartao.setOnClickListener(v ->
                     mostrarDetalhes(selecionado)
@@ -282,10 +274,9 @@ public class MainActivity extends Activity {
         dialog.setMessage(detalhes);
         dialog.setNegativeButton("Fechar", (d, w) -> d.dismiss());
 
-        String estado = pedido.optString("estado", "");
-
-        if ("Pendente".equalsIgnoreCase(estado)) {
-
+        if ("Pendente".equalsIgnoreCase(
+                pedido.optString("estado", "")
+        )) {
             dialog.setPositiveButton(
                     "Cancelar pedido",
                     (d, w) -> confirmarCancelamento(
@@ -297,7 +288,7 @@ public class MainActivity extends Activity {
         dialog.show();
     }
 
-    // CONFIRMAR CANCELAMENTO
+    // CANCELAMENTO
     void confirmarCancelamento(String pedidoId) {
 
         new AlertDialog.Builder(this)
@@ -309,19 +300,14 @@ public class MainActivity extends Activity {
                 .setPositiveButton("Sim, cancelar", (dialog, which) -> {
 
                     boolean cancelado = PedidoLocal.cancelar(
-                            this,
-                            pedidoId
+                            this, pedidoId
                     );
 
-                    if (cancelado) {
-                        Toast.makeText(this,
-                                "Pedido cancelado.",
-                                Toast.LENGTH_LONG).show();
-                    } else {
-                        Toast.makeText(this,
-                                "Não foi possível cancelar este pedido.",
-                                Toast.LENGTH_LONG).show();
-                    }
+                    Toast.makeText(this,
+                            cancelado
+                                    ? "Pedido cancelado."
+                                    : "Não foi possível cancelar este pedido.",
+                            Toast.LENGTH_LONG).show();
 
                     perfil();
                 })
@@ -343,8 +329,10 @@ public class MainActivity extends Activity {
 
                     if (escolha == 0) {
                         painelMotorista();
+
                     } else if (escolha == 1) {
                         motorista();
+
                     } else {
                         perfilMotorista();
                     }
@@ -353,47 +341,15 @@ public class MainActivity extends Activity {
                 .show();
     }
 
-    // PERFIL LOCAL DO MOTORISTA
+    // PERFIL DO MOTORISTA
     void perfilMotorista() {
-
-        JSONObject dados = MotoristaLocal.obter(this);
-
-        if (dados == null) {
-
-            new AlertDialog.Builder(this)
-                    .setTitle("Perfil do motorista")
-                    .setMessage(
-                            "Ainda não existe um cadastro de motorista neste dispositivo."
-                    )
-                    .setPositiveButton("Cadastrar", (dialog, which) ->
-                            motorista()
-                    )
-                    .setNegativeButton("Voltar", null)
-                    .show();
-
-            return;
-        }
-
-        String detalhes =
-                "Nome: " + dados.optString("nome") +
-                "\nTelefone: " + dados.optString("telefone") +
-                "\nMatrícula: " + dados.optString("matricula") +
-                "\nViatura: " + dados.optString("tipoViatura") +
-                "\n\nEstado da candidatura: " +
-                dados.optString("estado", "Em análise");
-
-        new AlertDialog.Builder(this)
-                .setTitle("Meu perfil de motorista")
-                .setMessage(detalhes)
-                .setPositiveButton("Fechar", null)
-                .show();
+        MotoristaPerfil.mostrar(this);
     }
 
     // PAINEL LOCAL DO MOTORISTA
     void painelMotorista() {
 
         JSONArray todos = PedidoLocal.listar(this);
-
         JSONArray disponiveis = new JSONArray();
 
         for (int i = 0; i < todos.length(); i++) {
@@ -404,7 +360,6 @@ public class MainActivity extends Activity {
                     "Pendente".equalsIgnoreCase(
                             pedido.optString("estado")
                     )) {
-
                 disponiveis.put(pedido);
             }
         }
@@ -450,7 +405,7 @@ public class MainActivity extends Activity {
                 .show();
     }
 
-    // DETALHES VISUALIZADOS PELO MOTORISTA
+    // DETALHES PARA MOTORISTA
     void mostrarDetalhesMotorista(JSONObject pedido) {
 
         String detalhes =
@@ -496,6 +451,7 @@ public class MainActivity extends Activity {
 
     // FORMULÁRIO DO CLIENTE
     void form() {
+
         setContentView(R.layout.activity_lista_viagens);
         animarTela();
 
@@ -510,6 +466,7 @@ public class MainActivity extends Activity {
         on("btnVoltarLista", this::inicio);
 
         on("btnMapa", () -> {
+
             destino = "Kilamba (mapa)";
 
             TextView tm = findViewById(id("txtDestinoMapa"));
@@ -543,8 +500,7 @@ public class MainActivity extends Activity {
         origem = eo.getText().toString().trim();
         destino = edest.getText().toString().trim();
 
-        String distanciaTexto =
-                ed.getText().toString().trim();
+        String distanciaTexto = ed.getText().toString().trim();
 
         if (telefoneCliente.isEmpty()) {
             et.setError("Introduza o seu telefone");
@@ -625,10 +581,8 @@ public class MainActivity extends Activity {
                     " = " + (d * ACRESCIMO_KM) + " Kz\n\n" +
                     "TOTAL: " + totalAtual + " Kz\n\n" +
                     "Cliente paga: " + totalAtual + " Kz\n" +
-                    "Motorista recebe 90%: " +
-                    motorista + " Kz\n" +
-                    "ÓTIMO recebe 10%: " +
-                    comissao + " Kz"
+                    "Motorista recebe 90%: " + motorista + " Kz\n" +
+                    "ÓTIMO recebe 10%: " + comissao + " Kz"
             );
         }
 
@@ -658,6 +612,7 @@ public class MainActivity extends Activity {
 
     // RASTREAMENTO
     void rastreio() {
+
         setContentView(R.layout.activity_rastreamento);
         animarTela();
 
@@ -666,6 +621,7 @@ public class MainActivity extends Activity {
 
     // CADASTRO DO MOTORISTA
     void motorista() {
+
         setContentView(R.layout.activity_motorista);
         animarTela();
 
@@ -673,7 +629,7 @@ public class MainActivity extends Activity {
         on("btnEnviarKyc", this::validarMotorista);
     }
 
-    // VALIDAR E GUARDAR CADASTRO DO MOTORISTA
+    // VALIDAR E GUARDAR CADASTRO
     void validarMotorista() {
 
         EditText nome = findViewById(id("editNomeMotorista"));
@@ -697,33 +653,23 @@ public class MainActivity extends Activity {
         matricula = placa.getText().toString().trim();
         tipoViatura = viatura.getText().toString().trim();
 
-        if (nomeMotorista.isEmpty()) {
-            nome.setError("Introduza o nome completo");
-            nome.requestFocus();
+        String erro = MotoristaValidacao.validar(
+                nomeMotorista,
+                telefoneMotorista,
+                matricula,
+                tipoViatura
+        );
+
+        if (!erro.isEmpty()) {
+            Toast.makeText(this, erro, Toast.LENGTH_LONG).show();
             return;
         }
 
-        if (telefoneMotorista.isEmpty()) {
-            telefone.setError("Introduza o telefone");
-            telefone.requestFocus();
-            return;
-        }
+        String erroBI = MotoristaKycValidacao.validarBI(numeroBI);
 
-        if (numeroBI.isEmpty()) {
-            bi.setError("Introduza o número do BI");
+        if (!erroBI.isEmpty()) {
+            bi.setError(erroBI);
             bi.requestFocus();
-            return;
-        }
-
-        if (matricula.isEmpty()) {
-            placa.setError("Introduza a matrícula");
-            placa.requestFocus();
-            return;
-        }
-
-        if (tipoViatura.isEmpty()) {
-            viatura.setError("Introduza o tipo de viatura");
-            viatura.requestFocus();
             return;
         }
 
@@ -741,8 +687,8 @@ public class MainActivity extends Activity {
                     .setTitle("Cadastro guardado")
                     .setMessage(
                             "Os teus dados básicos foram guardados neste dispositivo.\n\n" +
-                            "Estado da candidatura: Em análise.\n\n" +
-                            "A verificação KYC ainda não foi enviada para um servidor."
+                            "Estado: Em análise.\n\n" +
+                            MotoristaKycValidacao.mensagemEstado()
                     )
                     .setPositiveButton("Ver meu perfil", (dialog, which) ->
                             perfilMotorista()
