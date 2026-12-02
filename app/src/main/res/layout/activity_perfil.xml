@@ -109,34 +109,20 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Seleciona um pedido para consultar os detalhes."
+            android:textColor="@color/gray_text"
+            android:textSize="13sp" />
+
         <LinearLayout
+            android:id="@+id/layoutHistoricoPedidos"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:background="@drawable/card_background"
-            android:orientation="vertical"
-            android:padding="18dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Histórico de transportes"
-                android:textColor="@color/white"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/txtHistoricoPedidos"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:text="A carregar os teus pedidos..."
-                android:textColor="@color/gray_text"
-                android:textSize="14sp"
-                android:lineSpacingExtra="5dp"
-                android:textIsSelectable="true" />
-
-        </LinearLayout>
+            android:orientation="vertical" />
 
         <Button
             android:id="@+id/btnVoltarPerfil"
