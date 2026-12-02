@@ -5,99 +5,85 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.content.Intent;
 import android.net.Uri;
-import android.graphics.Color;
-import android.graphics.Typeface;
-import android.view.Gravity;
-import android.widget.*;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 
 import org.json.JSONObject;
 
 public class AuthActivity extends Activity {
 
-    private EditText email, senha;
+    private EditText email;
+    private EditText senha;
+
     private TextView mensagem;
-    private LinearLayout layout;
+    private ProgressBar progresso;
+
+    private Button btnEntrar;
+    private Button btnRegistar;
+
     private boolean verificandoLink = false;
+    private boolean carregando = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        construirTela();
+        setContentView(R.layout.activity_auth);
 
-        // Verificar se o Android abriu esta tela através de um link
+        ligarComponentes();
+
         tratarLink(getIntent());
+    }
+
+    private void ligarComponentes() {
+
+        email = findViewById(R.id.editEmail);
+        senha = findViewById(R.id.editSenha);
+
+        mensagem = findViewById(R.id.txtMensagemAuth);
+        progresso = findViewById(R.id.progressAuth);
+
+        btnEntrar = findViewById(R.id.btnEntrar);
+        btnRegistar = findViewById(R.id.btnRegistar);
+
+        btnEntrar.setOnClickListener(v -> iniciarSessao());
+
+        btnRegistar.setOnClickListener(v -> criarConta());
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+
         setIntent(intent);
+
         tratarLink(intent);
     }
 
-    private void construirTela() {
+    // MOSTRAR ESTADO DE CARREGAMENTO
+    private void mostrarCarregamento(
+            boolean ativo,
+            String texto) {
 
-        ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(Color.rgb(13, 17, 22));
+        carregando = ativo;
 
-        layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(35, 70, 35, 35);
-        layout.setGravity(Gravity.CENTER_HORIZONTAL);
-        scroll.addView(layout);
+        progresso.setVisibility(
+                ativo ? View.VISIBLE : View.GONE
+        );
 
-        TextView logo = new TextView(this);
-        logo.setText("ÓTIMO ANGOLA");
-        logo.setTextColor(Color.rgb(205, 255, 53));
-        logo.setTextSize(30);
-        logo.setTypeface(null, Typeface.BOLD);
-        logo.setGravity(Gravity.CENTER);
-        layout.addView(logo);
+        btnEntrar.setEnabled(!ativo);
+        btnRegistar.setEnabled(!ativo);
 
-        TextView titulo = new TextView(this);
-        titulo.setText("Bem-vindo à sua próxima viagem");
-        titulo.setTextColor(Color.WHITE);
-        titulo.setTextSize(20);
-        titulo.setGravity(Gravity.CENTER);
-        titulo.setPadding(0, 25, 0, 35);
-        layout.addView(titulo);
+        btnEntrar.setAlpha(ativo ? 0.5f : 1f);
+        btnRegistar.setAlpha(ativo ? 0.5f : 1f);
 
-        email = new EditText(this);
-        email.setSingleLine(true);
-        email.setHint("O seu e-mail");
-        email.setHintTextColor(Color.GRAY);
-        email.setTextColor(Color.WHITE);
-        email.setInputType(33);
-        campo(email);
-
-        senha = new EditText(this);
-        senha.setSingleLine(true);
-        senha.setHint("Palavra-passe");
-        senha.setHintTextColor(Color.GRAY);
-        senha.setTextColor(Color.WHITE);
-        senha.setInputType(129);
-        campo(senha);
-
-        Button entrar = botao("INICIAR SESSÃO");
-        Button registar = botao("CRIAR CONTA");
-
-        layout.addView(entrar);
-        layout.addView(registar);
-
-        mensagem = new TextView(this);
-        mensagem.setTextColor(Color.WHITE);
-        mensagem.setTextSize(14);
-        mensagem.setGravity(Gravity.CENTER);
-        mensagem.setPadding(0, 25, 0, 0);
-        layout.addView(mensagem);
-
-        entrar.setOnClickListener(v -> iniciarSessao());
-        registar.setOnClickListener(v -> criarConta());
-
-        setContentView(scroll);
+        mensagem.setText(texto);
     }
 
+    // TRATAR LINK DE CONFIRMAÇÃO DO EMAIL
     private void tratarLink(Intent intent) {
 
         if (intent == null || intent.getData() == null) {
@@ -114,19 +100,26 @@ public class AuthActivity extends Activity {
         String fragmento = uri.getFragment();
 
         if (fragmento == null || fragmento.isEmpty()) {
-            mensagem.setText("Link recebido, mas sem tokens de sessão.");
+            mensagem.setText(
+                    "Link recebido, mas sem tokens de sessão."
+            );
             return;
         }
 
-        // Os tokens do Supabase chegam normalmente no fragmento (#)
-        Uri dados = Uri.parse("https://callback.otimo/?" + fragmento);
+        Uri dados = Uri.parse(
+                "https://callback.otimo/?" + fragmento
+        );
 
-        String accessToken = dados.getQueryParameter("access_token");
-        String refreshToken = dados.getQueryParameter("refresh_token");
-        String tipo = dados.getQueryParameter("type");
+        String accessToken =
+                dados.getQueryParameter("access_token");
+
+        String refreshToken =
+                dados.getQueryParameter("refresh_token");
 
         if (accessToken == null || accessToken.isEmpty()) {
-            mensagem.setText("O link não contém token de acesso.");
+            mensagem.setText(
+                    "O link não contém token de acesso."
+            );
             return;
         }
 
@@ -135,7 +128,11 @@ public class AuthActivity extends Activity {
         }
 
         verificandoLink = true;
-        mensagem.setText("A validar confirmação do e-mail...");
+
+        mostrarCarregamento(
+                true,
+                "A validar confirmação do email..."
+        );
 
         SupabaseAuth.validarSessao(
                 this,
@@ -146,10 +143,18 @@ public class AuthActivity extends Activity {
                     verificandoLink = false;
 
                     if (sucesso) {
-                        mensagem.setText("E-mail confirmado! A abrir ÓTIMO ANGOLA...");
+
+                        mostrarCarregamento(
+                                false,
+                                "Email confirmado com sucesso!"
+                        );
+
                         abrirAplicativo();
+
                     } else {
-                        mensagem.setText(
+
+                        mostrarCarregamento(
+                                false,
                                 resposta.optString(
                                         "message",
                                         "Não foi possível validar a sessão."
@@ -160,115 +165,159 @@ public class AuthActivity extends Activity {
         );
     }
 
+    // ABRIR A APLICAÇÃO
     private void abrirAplicativo() {
 
-        Intent intent = new Intent(this, MainActivity.class);
+        Intent intent = new Intent(
+                this,
+                MainActivity.class
+        );
+
         intent.setFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK
                         | Intent.FLAG_ACTIVITY_CLEAR_TASK
         );
 
         startActivity(intent);
+
         finish();
     }
 
-    private void campo(EditText campo) {
-
-        LinearLayout.LayoutParams params =
-                new LinearLayout.LayoutParams(-1, -2);
-
-        params.setMargins(0, 10, 0, 15);
-        campo.setPadding(20, 18, 20, 18);
-        campo.setBackgroundColor(Color.rgb(35, 42, 50));
-
-        layout.addView(campo, params);
-    }
-
-    private Button botao(String texto) {
-
-        Button b = new Button(this);
-        b.setText(texto);
-        b.setTextColor(Color.BLACK);
-        b.setTextSize(15);
-        b.setTypeface(null, Typeface.BOLD);
-
-        b.setBackgroundTintList(
-                android.content.res.ColorStateList.valueOf(
-                        Color.rgb(205, 255, 53)
-                )
-        );
-
-        LinearLayout.LayoutParams params =
-                new LinearLayout.LayoutParams(-1, -2);
-
-        params.setMargins(0, 12, 0, 5);
-        b.setLayoutParams(params);
-
-        return b;
-    }
-
+    // INICIAR SESSÃO
     private void iniciarSessao() {
 
-        String e = email.getText().toString().trim();
-        String p = senha.getText().toString();
-
-        if (e.isEmpty() || p.isEmpty()) {
-            mensagem.setText("Preencha o e-mail e a palavra-passe.");
+        if (carregando) {
             return;
         }
 
-        mensagem.setText("A verificar os seus dados...");
+        String e = email.getText()
+                .toString()
+                .trim();
 
-        SupabaseAuth.entrar(this, e, p, (sucesso, resposta) -> {
+        String p = senha.getText()
+                .toString();
 
-            if (sucesso) {
-                abrirAplicativo();
-            } else {
-                mensagem.setText(
-                        resposta.optString(
-                                "message",
-                                "Não foi possível iniciar sessão."
-                        )
-                );
-            }
-        });
+        if (e.isEmpty()) {
+            email.setError("Introduza o seu email");
+            email.requestFocus();
+            return;
+        }
+
+        if (p.isEmpty()) {
+            senha.setError("Introduza a palavra-passe");
+            senha.requestFocus();
+            return;
+        }
+
+        mostrarCarregamento(
+                true,
+                "A verificar os seus dados..."
+        );
+
+        SupabaseAuth.entrar(
+                this,
+                e,
+                p,
+                (sucesso, resposta) -> {
+
+                    if (sucesso) {
+
+                        mostrarCarregamento(
+                                false,
+                                "Sessão iniciada com sucesso!"
+                        );
+
+                        abrirAplicativo();
+
+                    } else {
+
+                        mostrarCarregamento(
+                                false,
+                                resposta.optString(
+                                        "message",
+                                        "Não foi possível iniciar sessão."
+                                )
+                        );
+                    }
+                }
+        );
     }
 
+    // CRIAR CONTA
     private void criarConta() {
 
-        String e = email.getText().toString().trim();
-        String p = senha.getText().toString();
-
-        if (e.isEmpty() || p.length() < 8) {
-            mensagem.setText(
-                    "Introduza um e-mail e uma palavra-passe com pelo menos 8 caracteres."
-            );
+        if (carregando) {
             return;
         }
 
-        mensagem.setText("A criar a sua conta...");
+        String e = email.getText()
+                .toString()
+                .trim();
 
-        SupabaseAuth.registar(this, e, p, (sucesso, resposta) -> {
+        String p = senha.getText()
+                .toString();
 
-            if (sucesso) {
+        if (e.isEmpty()) {
+            email.setError("Introduza o seu email");
+            email.requestFocus();
+            return;
+        }
 
-                if (resposta.has("access_token")) {
-                    mensagem.setText("Conta criada com sucesso!");
-                    abrirAplicativo();
-                } else {
-                    mensagem.setText(
-                            "Conta criada! Confirme o seu e-mail antes de iniciar sessão."
-                    );
+        if (!e.contains("@") || !e.contains(".")) {
+            email.setError("Introduza um email válido");
+            email.requestFocus();
+            return;
+        }
+
+        if (p.length() < 8) {
+            senha.setError(
+                    "A palavra-passe deve ter pelo menos 8 caracteres"
+            );
+            senha.requestFocus();
+            return;
+        }
+
+        mostrarCarregamento(
+                true,
+                "A criar a sua conta..."
+        );
+
+        SupabaseAuth.registar(
+                this,
+                e,
+                p,
+                (sucesso, resposta) -> {
+
+                    if (sucesso) {
+
+                        if (resposta.has("access_token")) {
+
+                            mostrarCarregamento(
+                                    false,
+                                    "Conta criada com sucesso!"
+                            );
+
+                            abrirAplicativo();
+
+                        } else {
+
+                            mostrarCarregamento(
+                                    false,
+                                    "Conta criada! Confirme o seu email antes de iniciar sessão."
+                            );
+                        }
+
+                    } else {
+
+                        mostrarCarregamento(
+                                false,
+                                resposta.optString(
+                                        "message",
+                                        "Erro ao criar conta."
+                                )
+                        );
+                    }
                 }
-
-            } else {
-                mensagem.setText(
-                        resposta.optString(
-                                "message",
-                                "Erro ao criar conta."
-                        )
-                );
-            }
-        });
+        );
     }
 }
