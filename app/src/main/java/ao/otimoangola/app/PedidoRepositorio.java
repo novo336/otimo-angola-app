@@ -2,19 +2,20 @@
 package ao.otimoangola.app;
 
 import android.content.Context;
-
 import org.json.JSONArray;
 
 public final class PedidoRepositorio {
 
-    private PedidoRepositorio() {}
+    private static final PedidoFonteDados FONTE =
+            new PedidoFonteLocal();
 
-    // CONSULTAR TODAS AS VIAGENS
-    public static JSONArray listar(Context context) {
-        return PedidoLocal.listar(context);
+    private PedidoRepositorio() {
     }
 
-    // REGISTAR NOVO PEDIDO
+    public static JSONArray listar(Context context) {
+        return FONTE.listar(context);
+    }
+
     public static String guardar(
             Context context,
             String servico,
@@ -22,9 +23,9 @@ public final class PedidoRepositorio {
             String origem,
             String destino,
             double distancia,
-            double total) {
-
-        return PedidoLocal.guardar(
+            double total
+    ) {
+        return FONTE.guardar(
                 context,
                 servico,
                 telefone,
@@ -35,16 +36,15 @@ public final class PedidoRepositorio {
         );
     }
 
-    // ACEITAR VIAGEM
     public static boolean aceitar(
             Context context,
             String pedidoId,
             String nome,
             String telefone,
             String matricula,
-            String viatura) {
-
-        return PedidoLocal.aceitar(
+            String viatura
+    ) {
+        return FONTE.aceitar(
                 context,
                 pedidoId,
                 nome,
@@ -54,19 +54,11 @@ public final class PedidoRepositorio {
         );
     }
 
-    // CONCLUIR VIAGEM
-    public static boolean concluir(
-            Context context,
-            String pedidoId) {
-
-        return PedidoLocal.concluir(context, pedidoId);
+    public static boolean concluir(Context context, String pedidoId) {
+        return FONTE.concluir(context, pedidoId);
     }
 
-    // CANCELAR PEDIDO
-    public static boolean cancelar(
-            Context context,
-            String pedidoId) {
-
-        return PedidoLocal.cancelar(context, pedidoId);
+    public static boolean cancelar(Context context, String pedidoId) {
+        return FONTE.cancelar(context, pedidoId);
     }
 }
