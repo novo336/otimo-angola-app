@@ -26,7 +26,6 @@ public final class PedidoLocal {
             double total) {
 
         JSONArray lista = listar(context);
-
         JSONObject pedido = new JSONObject();
 
         String id = "OA-" + System.currentTimeMillis();
@@ -53,11 +52,15 @@ public final class PedidoLocal {
                 lista.remove(0);
             }
 
-            guardarLista(context, lista);
+            if (guardarLista(context, lista)) {
+                return id;
+            }
 
-        } catch (Exception ignored) {}
+            return "";
 
-        return id;
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     // LISTAR PEDIDOS
@@ -118,8 +121,7 @@ public final class PedidoLocal {
                 pedido.put("viatura", viatura);
                 pedido.put("motorista_id", motoristaId);
 
-                guardarLista(context, lista);
-                return true;
+                return guardarLista(context, lista);
 
             } catch (Exception e) {
                 return false;
@@ -183,8 +185,8 @@ public final class PedidoLocal {
 
             try {
                 pedido.put("estado", novoEstado);
-                guardarLista(context, lista);
-                return true;
+
+                return guardarLista(context, lista);
 
             } catch (Exception e) {
                 return false;
@@ -194,15 +196,25 @@ public final class PedidoLocal {
         return false;
     }
 
-    // GUARDAR LISTA
-    private static void guardarLista(
+    // GUARDAR LISTA E CONFIRMAR A GRAVAÇÃO
+    private static boolean guardarLista(
             Context context,
             JSONArray lista) {
 
-        context.getApplicationContext()
-                .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit()
-                .putString(CHAVE, lista.toString())
-                .apply();
+        try {
+            SharedPreferences preferencias =
+                    context.getApplicationContext()
+                            .getSharedPreferences(
+                                    PREFS,
+                                    Context.MODE_PRIVATE
+                            );
+
+            return preferencias.edit()
+                    .putString(CHAVE, lista.toString())
+                    .commit();
+
+        } catch (Exception e) {
+            return false;
+        }
     }
 }
