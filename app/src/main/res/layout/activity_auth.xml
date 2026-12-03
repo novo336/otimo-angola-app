@@ -51,7 +51,6 @@
             android:textSize="14sp"
             android:gravity="center"/>
 
-        <!-- CARTÃO DE AUTENTICAÇÃO -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -59,6 +58,32 @@
             android:background="@drawable/card_background"
             android:orientation="vertical"
             android:padding="20dp">
+
+            <TextView
+                android:id="@+id/txtTituloNome"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="NOME COMPLETO"
+                android:textColor="@color/green_lime"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone"/>
+
+            <EditText
+                android:id="@+id/editNomeCompleto"
+                android:layout_width="match_parent"
+                android:layout_height="55dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/card_background"
+                android:hint="Ex.: João Viegas"
+                android:padding="15dp"
+                android:textColor="@color/white"
+                android:textColorHint="@color/gray_text"
+                android:textSize="14sp"
+                android:singleLine="true"
+                android:inputType="textCapWords"
+                android:autofillHints="name"
+                android:visibility="gone"/>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -105,7 +130,7 @@
                 android:textSize="14sp"
                 android:singleLine="true"
                 android:inputType="textPassword"
-                android:autofillHints="password"/>
+                android:autofillHints="newPassword"/>
 
             <Button
                 android:id="@+id/btnEntrar"
@@ -161,5 +186,4 @@
             android:gravity="center"/>
 
     </LinearLayout>
-
 </ScrollView>
