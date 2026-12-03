@@ -1,4 +1,3 @@
-
 package ao.otimoangola.app;
 
 import android.content.Context;
@@ -14,7 +13,7 @@ public final class PedidoEstatisticas {
     public static JSONObject calcular(Context context) {
 
         JSONObject resultado = new JSONObject();
-        JSONArray pedidos = PedidoLocal.listar(context);
+        JSONArray pedidos = PedidoRepositorio.listar(context);
 
         String motoristaId = MotoristaLocal.obterIdConta(context);
 
@@ -39,7 +38,6 @@ public final class PedidoEstatisticas {
                     ""
             );
 
-            // Ignorar viagens de outros motoristas
             if (motoristaId.isEmpty()
                     || !motoristaId.equals(idAssociado)) {
                 continue;
