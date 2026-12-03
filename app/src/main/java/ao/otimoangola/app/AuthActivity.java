@@ -15,10 +15,13 @@ import org.json.JSONObject;
 
 public class AuthActivity extends Activity {
 
+    private EditText nomeCompleto;
     private EditText email;
     private EditText senha;
 
+    private TextView tituloNome;
     private TextView mensagem;
+
     private ProgressBar progresso;
 
     private Button btnEntrar;
@@ -26,6 +29,7 @@ public class AuthActivity extends Activity {
 
     private boolean verificandoLink = false;
     private boolean carregando = false;
+    private boolean modoRegisto = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,6 +44,9 @@ public class AuthActivity extends Activity {
 
     private void ligarComponentes() {
 
+        nomeCompleto = findViewById(R.id.editNomeCompleto);
+        tituloNome = findViewById(R.id.txtTituloNome);
+
         email = findViewById(R.id.editEmail);
         senha = findViewById(R.id.editSenha);
 
@@ -49,18 +56,57 @@ public class AuthActivity extends Activity {
         btnEntrar = findViewById(R.id.btnEntrar);
         btnRegistar = findViewById(R.id.btnRegistar);
 
-        btnEntrar.setOnClickListener(v -> iniciarSessao());
+        btnEntrar.setOnClickListener(v -> {
 
-        btnRegistar.setOnClickListener(v -> criarConta());
+            if (modoRegisto) {
+                voltarAoLogin();
+            } else {
+                iniciarSessao();
+            }
+        });
+
+        btnRegistar.setOnClickListener(v -> {
+
+            if (modoRegisto) {
+                criarConta();
+            } else {
+                mostrarFormularioRegisto();
+            }
+        });
     }
 
-    @Override
-    protected void onNewIntent(Intent intent) {
-        super.onNewIntent(intent);
+    // MOSTRAR FORMULÁRIO DE REGISTO
+    private void mostrarFormularioRegisto() {
 
-        setIntent(intent);
+        modoRegisto = true;
 
-        tratarLink(intent);
+        tituloNome.setVisibility(View.VISIBLE);
+        nomeCompleto.setVisibility(View.VISIBLE);
+
+        btnEntrar.setText("VOLTAR AO LOGIN");
+        btnRegistar.setText("CONFIRMAR REGISTO");
+
+        mensagem.setText(
+                "Preencha o seu nome completo para criar a conta."
+        );
+
+        nomeCompleto.requestFocus();
+    }
+
+    // VOLTAR AO LOGIN
+    private void voltarAoLogin() {
+
+        modoRegisto = false;
+
+        tituloNome.setVisibility(View.GONE);
+        nomeCompleto.setVisibility(View.GONE);
+
+        nomeCompleto.setText("");
+
+        btnEntrar.setText("INICIAR SESSÃO");
+        btnRegistar.setText("CRIAR NOVA CONTA");
+
+        mensagem.setText("");
     }
 
     // MOSTRAR ESTADO DE CARREGAMENTO
@@ -243,12 +289,16 @@ public class AuthActivity extends Activity {
         );
     }
 
-    // CRIAR CONTA
+    // CRIAR CONTA COM NOME COMPLETO
     private void criarConta() {
 
         if (carregando) {
             return;
         }
+
+        String nome = nomeCompleto.getText()
+                .toString()
+                .trim();
 
         String e = email.getText()
                 .toString()
@@ -256,6 +306,22 @@ public class AuthActivity extends Activity {
 
         String p = senha.getText()
                 .toString();
+
+        if (nome.isEmpty()) {
+            nomeCompleto.setError(
+                    "Introduza o seu nome completo"
+            );
+            nomeCompleto.requestFocus();
+            return;
+        }
+
+        if (nome.split("\\s+").length < 2) {
+            nomeCompleto.setError(
+                    "Introduza pelo menos nome e apelido"
+            );
+            nomeCompleto.requestFocus();
+            return;
+        }
 
         if (e.isEmpty()) {
             email.setError("Introduza o seu email");
@@ -284,6 +350,7 @@ public class AuthActivity extends Activity {
 
         SupabaseAuth.registar(
                 this,
+                nome,
                 e,
                 p,
                 (sucesso, resposta) -> {
