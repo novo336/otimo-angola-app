@@ -507,6 +507,11 @@ public class MainActivity extends Activity {
             return;
         }
 
+        mostrarTelaSucesso();
+    }
+
+    // MOSTRAR SUCESSO SEM CRIAR OUTRO PEDIDO
+    void mostrarTelaSucesso() {
         setContentView(R.layout.activity_sucesso);
         animarTela();
 
@@ -514,10 +519,13 @@ public class MainActivity extends Activity {
         on("btnRastrear", this::rastreio);
     }
 
+    // ECRÃ DE RASTREAMENTO
     void rastreio() {
         setContentView(R.layout.activity_rastreamento);
         animarTela();
-        on("btnVoltarRastreio", this::sucesso);
+
+        // Volta ao ecrã de sucesso sem guardar novamente o pedido.
+        on("btnVoltarRastreio", this::mostrarTelaSucesso);
     }
 
     void motorista() {
