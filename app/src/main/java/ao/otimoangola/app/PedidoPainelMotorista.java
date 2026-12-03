@@ -1,4 +1,3 @@
-
 package ao.otimoangola.app;
 
 import android.app.Activity;
@@ -66,7 +65,7 @@ public final class PedidoPainelMotorista {
 
     private static void mostrarPedidos(Activity activity) {
 
-        JSONArray todos = PedidoLocal.listar(activity);
+        JSONArray todos = PedidoRepositorio.listar(activity);
         JSONArray disponiveis = new JSONArray();
 
         for (int i = 0; i < todos.length(); i++) {
