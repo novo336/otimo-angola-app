@@ -85,6 +85,43 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_inicio);
         animarTela();
 
+        TextView saudacao = findViewById(id("txtSaudacaoInicio"));
+
+        if (saudacao != null) {
+            saudacao.setText("Bem-vindo de volta");
+
+            String nomeGuardado = getSharedPreferences(
+                    "OTIMO_AUTH",
+                    MODE_PRIVATE
+            ).getString("nome_completo", "");
+
+            if (nomeGuardado != null && !nomeGuardado.trim().isEmpty()) {
+                saudacao.setText("Olá, " + nomeGuardado.trim());
+            }
+
+            SupabaseAuth.obterPerfil(this, (sucesso, resposta) -> {
+
+                if (isFinishing() || isDestroyed()) return;
+
+                if (sucesso && resposta != null) {
+
+                    JSONObject metadados =
+                            resposta.optJSONObject("user_metadata");
+
+                    if (metadados != null) {
+
+                        String nome = metadados
+                                .optString("full_name", "")
+                                .trim();
+
+                        if (!nome.isEmpty()) {
+                            saudacao.setText("Olá, " + nome);
+                        }
+                    }
+                }
+            });
+        }
+
         on("cardMudancas", () -> {
             servico = "Mudanças";
             form();
