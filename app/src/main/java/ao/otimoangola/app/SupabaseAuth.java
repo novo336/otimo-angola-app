@@ -36,9 +36,10 @@ public final class SupabaseAuth {
                 .replace("/rest/v1/", "/auth/v1/");
     }
 
-    // REGISTAR NOVA CONTA
+    // REGISTAR CONTA COM NOME COMPLETO
     public static void registar(
             Context context,
+            String nomeCompleto,
             String email,
             String password,
             Callback callback) {
@@ -48,6 +49,12 @@ public final class SupabaseAuth {
         try {
             dados.put("email", email.trim());
             dados.put("password", password);
+
+            JSONObject metadados = new JSONObject();
+            metadados.put("full_name", nomeCompleto.trim());
+
+            dados.put("data", metadados);
+
         } catch (Exception e) {
             entregar(callback, false, erro(e.getMessage()));
             return;
@@ -57,6 +64,22 @@ public final class SupabaseAuth {
                 context,
                 "signup?redirect_to=ao.otimoangola%3A%2F%2Flogin-callback",
                 dados,
+                callback
+        );
+    }
+
+    // COMPATIBILIDADE COM A VERSÃO ANTERIOR
+    public static void registar(
+            Context context,
+            String email,
+            String password,
+            Callback callback) {
+
+        registar(
+                context,
+                "",
+                email,
+                password,
                 callback
         );
     }
@@ -133,15 +156,12 @@ public final class SupabaseAuth {
                 boolean sucesso = codigo >= 200 && codigo < 300;
 
                 if (sucesso) {
-                    appContext.getSharedPreferences(
-                            "OTIMO_AUTH",
-                            Context.MODE_PRIVATE
-                    ).edit()
-                            .putString("access_token", accessToken)
-                            .putString("refresh_token", refreshToken)
-                            .putString("user_id", resposta.optString("id"))
-                            .putString("email", resposta.optString("email"))
-                            .apply();
+                    guardarDadosSessao(
+                            appContext,
+                            accessToken,
+                            refreshToken,
+                            resposta
+                    );
                 }
 
                 entregar(callback, sucesso, resposta);
@@ -217,13 +237,12 @@ public final class SupabaseAuth {
                 boolean sucesso = codigo >= 200 && codigo < 300;
 
                 if (sucesso) {
-                    appContext.getSharedPreferences(
-                            "OTIMO_AUTH",
-                            Context.MODE_PRIVATE
-                    ).edit()
-                            .putString("user_id", resposta.optString("id"))
-                            .putString("email", resposta.optString("email"))
-                            .apply();
+                    guardarDadosSessao(
+                            appContext,
+                            token,
+                            null,
+                            resposta
+                    );
                 }
 
                 entregar(callback, sucesso, resposta);
@@ -237,6 +256,40 @@ public final class SupabaseAuth {
                 }
             }
         });
+    }
+
+    // GUARDAR DADOS DA SESSÃO
+    private static void guardarDadosSessao(
+            Context context,
+            String accessToken,
+            String refreshToken,
+            JSONObject usuario) {
+
+        android.content.SharedPreferences.Editor editor =
+                context.getSharedPreferences(
+                        "OTIMO_AUTH",
+                        Context.MODE_PRIVATE
+                ).edit();
+
+        editor.putString("access_token", accessToken);
+        editor.putString("user_id", usuario.optString("id"));
+        editor.putString("email", usuario.optString("email"));
+
+        if (refreshToken != null) {
+            editor.putString("refresh_token", refreshToken);
+        }
+
+        JSONObject metadados =
+                usuario.optJSONObject("user_metadata");
+
+        if (metadados != null) {
+            editor.putString(
+                    "nome_completo",
+                    metadados.optString("full_name", "")
+            );
+        }
+
+        editor.apply();
     }
 
     // TERMINAR SESSÃO
@@ -380,29 +433,14 @@ public final class SupabaseAuth {
 
                     JSONObject usuario = resposta.optJSONObject("user");
 
-                    String userId = usuario != null
-                            ? usuario.optString("id")
-                            : "";
-
-                    String email = usuario != null
-                            ? usuario.optString("email")
-                            : "";
-
-                    appContext.getSharedPreferences(
-                            "OTIMO_AUTH",
-                            Context.MODE_PRIVATE
-                    ).edit()
-                            .putString(
-                                    "access_token",
-                                    resposta.optString("access_token")
-                            )
-                            .putString(
-                                    "refresh_token",
-                                    resposta.optString("refresh_token")
-                            )
-                            .putString("user_id", userId)
-                            .putString("email", email)
-                            .apply();
+                    if (usuario != null) {
+                        guardarDadosSessao(
+                                appContext,
+                                resposta.optString("access_token"),
+                                resposta.optString("refresh_token"),
+                                usuario
+                        );
+                    }
                 }
 
                 entregar(callback, sucesso, resposta);
