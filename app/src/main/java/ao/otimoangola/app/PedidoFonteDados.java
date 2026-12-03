@@ -1,0 +1,33 @@
+
+package ao.otimoangola.app;
+
+import android.content.Context;
+import org.json.JSONArray;
+
+public interface PedidoFonteDados {
+
+    JSONArray listar(Context context);
+
+    String guardar(
+            Context context,
+            String servico,
+            String telefone,
+            String origem,
+            String destino,
+            double distancia,
+            double total
+    );
+
+    boolean aceitar(
+            Context context,
+            String pedidoId,
+            String nome,
+            String telefone,
+            String matricula,
+            String viatura
+    );
+
+    boolean concluir(Context context, String pedidoId);
+
+    boolean cancelar(Context context, String pedidoId);
+}
