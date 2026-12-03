@@ -48,7 +48,7 @@ public class IntroActivity extends Activity {
     private LinearLayout pontos;
     private TextView titulo;
     private TextView descricao;
-    private TextView textoBotao;
+    private Button botao;
     private IlustracaoView ilustracao;
 
     private float toqueInicialX;
@@ -109,8 +109,10 @@ public class IntroActivity extends Activity {
         ));
 
         ilustracao = new IlustracaoView();
+
         LinearLayout.LayoutParams imagemParams =
                 new LinearLayout.LayoutParams(-1, 0, 1.25f);
+
         imagemParams.topMargin = dp(12);
         raiz.addView(ilustracao, imagemParams);
 
@@ -123,6 +125,7 @@ public class IntroActivity extends Activity {
 
         LinearLayout.LayoutParams tituloParams =
                 new LinearLayout.LayoutParams(-1, -2);
+
         tituloParams.topMargin = dp(12);
         raiz.addView(titulo, tituloParams);
 
@@ -134,6 +137,7 @@ public class IntroActivity extends Activity {
 
         LinearLayout.LayoutParams descricaoParams =
                 new LinearLayout.LayoutParams(-1, -2);
+
         descricaoParams.topMargin = dp(12);
         raiz.addView(descricao, descricaoParams);
 
@@ -143,11 +147,11 @@ public class IntroActivity extends Activity {
 
         LinearLayout.LayoutParams pontosParams =
                 new LinearLayout.LayoutParams(-1, dp(42));
+
         pontosParams.topMargin = dp(12);
         raiz.addView(pontos, pontosParams);
 
-        Button botao = new Button(this);
-        botao.setText("CONTINUAR");
+        botao = new Button(this);
         botao.setTextColor(Color.rgb(13, 17, 22));
         botao.setTextSize(14);
         botao.setTypeface(null, Typeface.BOLD);
@@ -156,10 +160,10 @@ public class IntroActivity extends Activity {
 
         LinearLayout.LayoutParams botaoParams =
                 new LinearLayout.LayoutParams(-1, dp(54));
+
         botaoParams.topMargin = dp(8);
         raiz.addView(botao, botaoParams);
 
-        textoBotao = new TextView(this);
         botao.setOnClickListener(v -> avancar());
 
         TextView saltar = new TextView(this);
@@ -170,6 +174,7 @@ public class IntroActivity extends Activity {
 
         LinearLayout.LayoutParams saltarParams =
                 new LinearLayout.LayoutParams(-1, dp(38));
+
         raiz.addView(saltar, saltarParams);
 
         saltar.setOnClickListener(v -> concluirApresentacao());
@@ -203,6 +208,8 @@ public class IntroActivity extends Activity {
 
         titulo.setText(titulos[pagina]);
         descricao.setText(descricoes[pagina]);
+        botao.setText(botoes[pagina]);
+
         ilustracao.setPagina(pagina);
 
         pontos.removeAllViews();
@@ -227,9 +234,6 @@ public class IntroActivity extends Activity {
             params.setMargins(dp(5), 0, dp(5), 0);
             pontos.addView(ponto, params);
         }
-
-        Button botao = (Button) raiz.getChildAt(7);
-        botao.setText(botoes[pagina]);
     }
 
     private void avancar() {
@@ -255,6 +259,7 @@ public class IntroActivity extends Activity {
     private void abrirLogin() {
 
         Intent intent = new Intent(this, AuthActivity.class);
+
         intent.setFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK |
                 Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -279,10 +284,11 @@ public class IntroActivity extends Activity {
                 .getDisplayMetrics().density + 0.5f);
     }
 
-    // ILUSTRAÇÕES DESENHADAS POR CÓDIGO
     private class IlustracaoView extends View {
 
-        private final Paint pincel = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint pincel =
+                new Paint(Paint.ANTI_ALIAS_FLAG);
+
         private int numeroPagina = 0;
 
         IlustracaoView() {
@@ -302,6 +308,7 @@ public class IntroActivity extends Activity {
             float h = getHeight();
 
             pincel.setColor(Color.rgb(25, 32, 40));
+
             canvas.drawRoundRect(
                     new RectF(0, 0, w, h),
                     dp(25), dp(25), pincel
@@ -350,8 +357,11 @@ public class IntroActivity extends Activity {
             c.drawRect(0, h * 0.68f, w, h, pincel);
 
             pincel.setColor(verde);
-            c.drawRect(w * 0.12f, h * 0.81f,
-                    w * 0.88f, h * 0.815f, pincel);
+            c.drawRect(
+                    w * 0.12f, h * 0.81f,
+                    w * 0.88f, h * 0.815f,
+                    pincel
+            );
         }
 
         private void desenharCarrinha(Canvas c, float w, float h) {
@@ -360,21 +370,25 @@ public class IntroActivity extends Activity {
             float y = h * 0.55f;
 
             pincel.setColor(verde);
+
             c.drawRoundRect(
                     x, y, x + w * 0.55f, y + h * 0.25f,
                     dp(13), dp(13), pincel
             );
 
             pincel.setColor(Color.rgb(28, 38, 48));
+
             Path cabine = new Path();
             cabine.moveTo(x + w * 0.55f, y + h * 0.25f);
             cabine.lineTo(x + w * 0.55f, y + h * 0.07f);
             cabine.lineTo(x + w * 0.70f, y + h * 0.07f);
             cabine.lineTo(x + w * 0.82f, y + h * 0.25f);
             cabine.close();
+
             c.drawPath(cabine, pincel);
 
             pincel.setColor(Color.WHITE);
+
             c.drawRoundRect(
                     x + w * 0.58f, y + h * 0.09f,
                     x + w * 0.69f, y + h * 0.20f,
@@ -384,7 +398,7 @@ public class IntroActivity extends Activity {
             desenharRodas(c, x + w * 0.13f, y + h * 0.25f);
             desenharRodas(c, x + w * 0.67f, y + h * 0.25f);
 
-            texto(c, "ÓTIMO", x + w * 0.12f,
+            texto(c, "OTIMO", x + w * 0.12f,
                     y + h * 0.15f, dp(14), fundo);
         }
 
@@ -394,12 +408,14 @@ public class IntroActivity extends Activity {
             float y = h * 0.55f;
 
             pincel.setColor(verde);
+
             c.drawRoundRect(
                     x, y, x + w * 0.56f, y + h * 0.25f,
                     dp(8), dp(8), pincel
             );
 
             pincel.setColor(Color.rgb(48, 59, 70));
+
             c.drawRoundRect(
                     x + w * 0.56f, y + h * 0.09f,
                     x + w * 0.78f, y + h * 0.25f,
@@ -407,6 +423,7 @@ public class IntroActivity extends Activity {
             );
 
             pincel.setColor(Color.WHITE);
+
             c.drawRect(
                     x + w * 0.61f, y + h * 0.11f,
                     x + w * 0.73f, y + h * 0.18f,
@@ -430,15 +447,25 @@ public class IntroActivity extends Activity {
 
             pincel.setColor(Color.rgb(177, 123, 65));
 
-            c.drawRect(w * 0.63f, h * 0.34f,
-                    w * 0.82f, h * 0.49f, pincel);
+            c.drawRect(
+                    w * 0.63f, h * 0.34f,
+                    w * 0.82f, h * 0.49f,
+                    pincel
+            );
 
-            c.drawRect(w * 0.73f, h * 0.22f,
-                    w * 0.90f, h * 0.36f, pincel);
+            c.drawRect(
+                    w * 0.73f, h * 0.22f,
+                    w * 0.90f, h * 0.36f,
+                    pincel
+            );
 
             pincel.setColor(Color.rgb(230, 184, 119));
-            c.drawLine(w * 0.73f, h * 0.22f,
-                    w * 0.73f, h * 0.36f, pincel);
+
+            c.drawLine(
+                    w * 0.73f, h * 0.22f,
+                    w * 0.73f, h * 0.36f,
+                    pincel
+            );
         }
 
         private void desenharEncomendas(Canvas c, float w, float h) {
@@ -452,6 +479,7 @@ public class IntroActivity extends Activity {
             );
 
             pincel.setColor(verde);
+
             c.drawRect(
                     w * 0.74f, h * 0.31f,
                     w * 0.78f, h * 0.49f,
@@ -459,8 +487,12 @@ public class IntroActivity extends Activity {
             );
 
             pincel.setColor(Color.WHITE);
-            texto(c, "ENTREGA", w * 0.76f,
-                    h * 0.43f, dp(9), fundo);
+
+            texto(
+                    c, "ENTREGA",
+                    w * 0.76f, h * 0.43f,
+                    dp(9), fundo
+            );
         }
 
         private void texto(
@@ -476,6 +508,7 @@ public class IntroActivity extends Activity {
             pincel.setTypeface(Typeface.create(
                     "sans-serif", Typeface.BOLD
             ));
+
             c.drawText(valor, x, y, pincel);
         }
     }
