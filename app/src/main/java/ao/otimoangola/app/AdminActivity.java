@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.view.Gravity;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -26,7 +25,8 @@ public class AdminActivity extends Activity {
     private LinearLayout conteudo;
 
     private int dp(int valor) {
-        return (int) (valor * getResources().getDisplayMetrics().density);
+        return (int) (valor * getResources()
+                .getDisplayMetrics().density);
     }
 
     @Override
@@ -67,15 +67,16 @@ public class AdminActivity extends Activity {
         titulo.setTypeface(null, Typeface.BOLD);
         conteudo.addView(titulo);
 
-        TextView subtitulo = texto("PAINEL DE ADMINISTRAÇÃO", 14, BRANCO);
+        TextView subtitulo = texto(
+                "PAINEL DE ADMINISTRAÇÃO", 14, BRANCO
+        );
         subtitulo.setTypeface(null, Typeface.BOLD);
         conteudo.addView(subtitulo);
 
-        TextView aviso = texto(
+        conteudo.addView(texto(
                 "Visão geral dos pedidos guardados neste dispositivo.",
                 13, CINZA
-        );
-        conteudo.addView(aviso);
+        ));
 
         adicionarEspaco(20);
 
@@ -108,26 +109,42 @@ public class AdminActivity extends Activity {
 
             JSONObject pedido = pedidos.optJSONObject(i);
 
-            if (pedido == null) continue;
+            if (pedido == null) {
+                continue;
+            }
 
-            if (PedidoEstado.estaPendente(pedido)) {
+            String estado = pedido.optString("estado", "");
+
+            if (PedidoEstado.estaPendente(estado)) {
                 pendentes++;
-            } else if (PedidoEstado.estaAceite(pedido)) {
+            } else if (PedidoEstado.estaAceite(estado)) {
                 aceites++;
-            } else if (PedidoEstado.estaConcluido(pedido)) {
+            } else if (PedidoEstado.estaConcluido(estado)) {
                 concluidos++;
-            } else if (PedidoEstado.estaCancelado(pedido)) {
+            } else if (PedidoEstado.estaCancelado(estado)) {
                 cancelados++;
             }
         }
 
-        adicionarCartao("TOTAL DE PEDIDOS", String.valueOf(total));
-        adicionarCartao("PEDIDOS PENDENTES", String.valueOf(pendentes));
-        adicionarCartao("PEDIDOS ACEITES", String.valueOf(aceites));
-        adicionarCartao("PEDIDOS CONCLUÍDOS", String.valueOf(concluidos));
-        adicionarCartao("PEDIDOS CANCELADOS", String.valueOf(cancelados));
+        adicionarCartao("TOTAL DE PEDIDOS",
+                String.valueOf(total));
 
-        TextView listaTitulo = texto("PEDIDOS REGISTADOS", 17, VERDE);
+        adicionarCartao("PEDIDOS PENDENTES",
+                String.valueOf(pendentes));
+
+        adicionarCartao("PEDIDOS ACEITES",
+                String.valueOf(aceites));
+
+        adicionarCartao("PEDIDOS CONCLUÍDOS",
+                String.valueOf(concluidos));
+
+        adicionarCartao("PEDIDOS CANCELADOS",
+                String.valueOf(cancelados));
+
+        TextView listaTitulo = texto(
+                "PEDIDOS REGISTADOS", 17, VERDE
+        );
+
         listaTitulo.setTypeface(null, Typeface.BOLD);
         listaTitulo.setPadding(0, dp(20), 0, dp(12));
         conteudo.addView(listaTitulo);
@@ -143,14 +160,34 @@ public class AdminActivity extends Activity {
         for (int i = pedidos.length() - 1; i >= 0; i--) {
 
             JSONObject pedido = pedidos.optJSONObject(i);
-            if (pedido == null) continue;
 
-            String servico = pedido.optString("servico", "Serviço");
-            String origem = pedido.optString("origem", "Não indicada");
-            String destino = pedido.optString("destino", "Não indicado");
-            String estado = pedido.optString("estado", "Pendente");
-            String id = pedido.optString("id", "Sem ID");
-            String valor = pedido.optString("total", "0");
+            if (pedido == null) {
+                continue;
+            }
+
+            String servico = pedido.optString(
+                    "servico", "Serviço"
+            );
+
+            String origem = pedido.optString(
+                    "origem", "Não indicada"
+            );
+
+            String destino = pedido.optString(
+                    "destino", "Não indicado"
+            );
+
+            String estado = pedido.optString(
+                    "estado", "Pendente"
+            );
+
+            String id = pedido.optString(
+                    "id", "Sem ID"
+            );
+
+            String valor = pedido.optString(
+                    "total", "0"
+            );
 
             TextView item = texto(
                     "Pedido: " + id
@@ -162,8 +199,13 @@ public class AdminActivity extends Activity {
                     13, BRANCO
             );
 
-            item.setPadding(dp(14), dp(12), dp(14), dp(12));
-            item.setBackground(fundoArredondado(CARTAO));
+            item.setPadding(
+                    dp(14), dp(12), dp(14), dp(12)
+            );
+
+            item.setBackground(
+                    fundoArredondado(CARTAO)
+            );
 
             LinearLayout.LayoutParams params =
                     new LinearLayout.LayoutParams(
@@ -176,12 +218,18 @@ public class AdminActivity extends Activity {
         }
     }
 
-    private void adicionarCartao(String titulo, String valor) {
+    private void adicionarCartao(
+            String titulo, String valor) {
 
         LinearLayout cartao = new LinearLayout(this);
         cartao.setOrientation(LinearLayout.VERTICAL);
-        cartao.setPadding(dp(16), dp(12), dp(16), dp(12));
-        cartao.setBackground(fundoArredondado(CARTAO));
+        cartao.setPadding(
+                dp(16), dp(12), dp(16), dp(12)
+        );
+
+        cartao.setBackground(
+                fundoArredondado(CARTAO)
+        );
 
         TextView nome = texto(titulo, 13, CINZA);
         nome.setTypeface(null, Typeface.BOLD);
@@ -209,7 +257,9 @@ public class AdminActivity extends Activity {
         botao.setTextColor(FUNDO);
         botao.setTextSize(14);
         botao.setTypeface(null, Typeface.BOLD);
-        botao.setBackground(fundoArredondado(VERDE));
+        botao.setBackground(
+                fundoArredondado(VERDE)
+        );
 
         return botao;
     }
