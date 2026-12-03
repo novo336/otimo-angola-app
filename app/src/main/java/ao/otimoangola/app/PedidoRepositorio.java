@@ -6,10 +6,24 @@ import org.json.JSONArray;
 
 public final class PedidoRepositorio {
 
-    private static final PedidoFonteDados FONTE =
+    private static PedidoFonteDados FONTE =
             new PedidoFonteLocal();
 
     private PedidoRepositorio() {
+    }
+
+    // CONFIGURAR A FONTE DE DADOS
+    public static synchronized void configurarFonte(
+            PedidoFonteDados novaFonte
+    ) {
+        if (novaFonte != null) {
+            FONTE = novaFonte;
+        }
+    }
+
+    // VOLTAR AO ARMAZENAMENTO LOCAL
+    public static synchronized void usarFonteLocal() {
+        FONTE = new PedidoFonteLocal();
     }
 
     public static JSONArray listar(Context context) {
@@ -26,13 +40,8 @@ public final class PedidoRepositorio {
             double total
     ) {
         return FONTE.guardar(
-                context,
-                servico,
-                telefone,
-                origem,
-                destino,
-                distancia,
-                total
+                context, servico, telefone, origem,
+                destino, distancia, total
         );
     }
 
@@ -45,12 +54,8 @@ public final class PedidoRepositorio {
             String viatura
     ) {
         return FONTE.aceitar(
-                context,
-                pedidoId,
-                nome,
-                telefone,
-                matricula,
-                viatura
+                context, pedidoId, nome, telefone,
+                matricula, viatura
         );
     }
 
