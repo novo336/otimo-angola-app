@@ -1,3 +1,4 @@
+
 package ao.otimoangola.app;
 
 import android.app.Activity;
@@ -466,8 +467,28 @@ public class MainActivity extends Activity {
         on("btnPagar", this::sucesso);
     }
 
+    // VALIDAR E GUARDAR PEDIDO
     void sucesso() {
-        PedidoRepositorio.guardar(
+
+        String erro = PedidoValidacao.validar(
+                servico,
+                telefoneCliente,
+                origem,
+                destino,
+                d,
+                totalAtual
+        );
+
+        if (!erro.isEmpty()) {
+            Toast.makeText(
+                    this,
+                    erro,
+                    Toast.LENGTH_LONG
+            ).show();
+            return;
+        }
+
+        String pedidoId = PedidoRepositorio.guardar(
                 this,
                 servico,
                 telefoneCliente,
@@ -476,6 +497,15 @@ public class MainActivity extends Activity {
                 d,
                 totalAtual
         );
+
+        if (pedidoId == null || pedidoId.trim().isEmpty()) {
+            Toast.makeText(
+                    this,
+                    "Não foi possível guardar o pedido. Tenta novamente.",
+                    Toast.LENGTH_LONG
+            ).show();
+            return;
+        }
 
         setContentView(R.layout.activity_sucesso);
         animarTela();
