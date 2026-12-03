@@ -17,19 +17,14 @@ public final class MotoristaLocal {
 
     private MotoristaLocal() {}
 
-    // OBTER ID DA CONTA AUTENTICADA
     public static String obterIdConta(Context context) {
-
         return context.getApplicationContext()
-                .getSharedPreferences(
-                        "OTIMO_AUTH",
-                        Context.MODE_PRIVATE
-                )
+                .getSharedPreferences("OTIMO_AUTH", Context.MODE_PRIVATE)
                 .getString("user_id", "");
     }
 
-    // GUARDAR PERFIL DO MOTORISTA
-    public static void guardar(
+    // GUARDAR PERFIL
+    public static boolean guardar(
             Context context,
             String nome,
             String telefone,
@@ -45,17 +40,13 @@ public final class MotoristaLocal {
             dados.put("tipoViatura", tipoViatura);
             dados.put("estado", "Em análise");
             dados.put("data", System.currentTimeMillis());
-
-            // Associar perfil à conta autenticada
             dados.put("auth_user_id", obterIdConta(context));
 
-        } catch (Exception ignored) {}
+            return guardarObjeto(context, dados);
 
-        context.getApplicationContext()
-                .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit()
-                .putString(CHAVE, dados.toString())
-                .apply();
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     // OBTER PERFIL
@@ -65,9 +56,7 @@ public final class MotoristaLocal {
                 .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .getString(CHAVE, "");
 
-        if (texto.isEmpty()) {
-            return null;
-        }
+        if (texto.isEmpty()) return null;
 
         try {
             return new JSONObject(texto);
@@ -76,19 +65,16 @@ public final class MotoristaLocal {
         }
     }
 
-    // VERIFICAR SE EXISTE PERFIL
     public static boolean existe(Context context) {
         return obter(context) != null;
     }
 
-    // VERIFICAR SE O PERFIL PERTENCE À CONTA ATUAL
+    // VERIFICAR CONTA
     public static boolean pertenceConta(Context context) {
 
         JSONObject dados = obter(context);
 
-        if (dados == null) {
-            return false;
-        }
+        if (dados == null) return false;
 
         String idGuardado = dados.optString("auth_user_id", "");
         String idAtual = obterIdConta(context);
@@ -98,8 +84,8 @@ public final class MotoristaLocal {
                 && idGuardado.equals(idAtual);
     }
 
-    // ATUALIZAR DADOS SEM PERDER O ESTADO
-    public static void atualizarDados(
+    // ATUALIZAR DADOS
+    public static boolean atualizarDados(
             Context context,
             String nome,
             String telefone,
@@ -109,8 +95,9 @@ public final class MotoristaLocal {
         JSONObject dados = obter(context);
 
         if (dados == null) {
-            guardar(context, nome, telefone, matricula, tipoViatura);
-            return;
+            return guardar(
+                    context, nome, telefone, matricula, tipoViatura
+            );
         }
 
         try {
@@ -123,55 +110,57 @@ public final class MotoristaLocal {
                 dados.put("auth_user_id", obterIdConta(context));
             }
 
-            guardarObjeto(context, dados);
+            return guardarObjeto(context, dados);
 
-        } catch (Exception ignored) {}
+        } catch (Exception e) {
+            return false;
+        }
     }
 
-    // ATUALIZAR ESTADO DO MOTORISTA
+    // ATUALIZAR ESTADO
     public static void atualizarEstado(
             Context context,
             String novoEstado) {
 
         JSONObject dados = obter(context);
 
-        if (dados == null) {
-            return;
-        }
+        if (dados == null) return;
 
         try {
             dados.put("estado", novoEstado);
             guardarObjeto(context, dados);
-
         } catch (Exception ignored) {}
     }
 
-    // GUARDAR OBJETO ATUALIZADO
-    private static void guardarObjeto(
+    // GUARDAR OBJETO
+    private static boolean guardarObjeto(
             Context context,
             JSONObject dados) {
 
-        context.getApplicationContext()
-                .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit()
-                .putString(CHAVE, dados.toString())
-                .apply();
+        try {
+            context.getApplicationContext()
+                    .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .edit()
+                    .putString(CHAVE, dados.toString())
+                    .apply();
+
+            return true;
+
+        } catch (Exception e) {
+            return false;
+        }
     }
 
-    // OBTER DATA FORMATADA
+    // DATA FORMATADA
     public static String obterDataFormatada(Context context) {
 
         JSONObject dados = obter(context);
 
-        if (dados == null) {
-            return "";
-        }
+        if (dados == null) return "";
 
         long data = dados.optLong("data", 0);
 
-        if (data <= 0) {
-            return "";
-        }
+        if (data <= 0) return "";
 
         SimpleDateFormat formato = new SimpleDateFormat(
                 "dd/MM/yyyy 'às' HH:mm",
