@@ -1,4 +1,3 @@
-
 package ao.otimoangola.app;
 
 import android.content.Context;
@@ -39,7 +38,7 @@ public final class PedidoMotorista {
                     "A aceitação de viagens ficará disponível após aprovação.";
         }
 
-        boolean aceite = PedidoLocal.aceitar(
+        boolean aceite = PedidoRepositorio.aceitar(
                 context,
                 pedidoId,
                 nome,
