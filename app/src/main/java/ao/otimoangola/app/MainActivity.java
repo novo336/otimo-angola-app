@@ -18,6 +18,7 @@ import android.text.Editable;
 import android.text.TextWatcher;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
@@ -53,6 +54,8 @@ public class MainActivity extends Activity {
     boolean geocodificacaoEmAndamento;
     int tentativaGeocodificacaoDestino;
     String pedidoRastreadoId = "";
+    boolean submissaoPedidoEmCurso;
+    TextView estadoSincronizacaoView;
     FusedLocationProviderClient clienteLocalizacao;
     LocationCallback callbackLocalizacao;
     boolean telaRastreamentoAtiva;
@@ -303,6 +306,8 @@ public class MainActivity extends Activity {
 
             final JSONObject selecionado = pedido;
             TextView cartao = new TextView(this);
+            String estadoSincronizacao =
+                    textoEstadoSincronizacao(pedido);
 
             String texto =
                     pedido.optString("servico") +
@@ -310,6 +315,9 @@ public class MainActivity extends Activity {
                     " → " + pedido.optString("destino") +
                     "\n" + pedido.optInt("total") + " Kz" +
                     "\nEstado: " + pedido.optString("estado") +
+                    (estadoSincronizacao.isEmpty()
+                            ? ""
+                            : "\n" + estadoSincronizacao) +
                     "\n\nTOCA PARA VER DETALHES";
 
             cartao.setText(texto);
@@ -346,7 +354,14 @@ public class MainActivity extends Activity {
                 "\nDistância: " + pedido.optInt("distancia") + " km" +
                 "\nValor: " + pedido.optInt("total") + " Kz" +
                 "\nEstado: " + pedido.optString("estado") +
-                "\nData: " + data;
+                "\nData: " + data +
+                (textoEstadoSincronizacao(pedido).isEmpty()
+                        ? ""
+                        : "\n" + textoEstadoSincronizacao(pedido)) +
+                (pedido.optString("supabase_id").isEmpty()
+                        ? ""
+                        : "\nUUID Supabase: "
+                                + pedido.optString("supabase_id"));
 
         AlertDialog.Builder dialog = new AlertDialog.Builder(this);
         dialog.setTitle("Detalhes do pedido");
@@ -471,6 +486,8 @@ public class MainActivity extends Activity {
     void form() {
         encerrarRastreamento();
         invalidarGeocodificacaoDestino();
+        submissaoPedidoEmCurso = false;
+        estadoSincronizacaoView = null;
         setContentView(R.layout.activity_lista_viagens);
         animarTela();
 
@@ -838,6 +855,9 @@ public class MainActivity extends Activity {
 
     // VALIDAR E GUARDAR PEDIDO
     void sucesso() {
+        if (submissaoPedidoEmCurso) {
+            return;
+        }
 
         String erro = PedidoValidacao.validar(
                 servico,
@@ -857,6 +877,8 @@ public class MainActivity extends Activity {
             return;
         }
 
+        submissaoPedidoEmCurso = true;
+
         String pedidoId = PedidoRepositorio.guardar(
                 this,
                 servico,
@@ -870,6 +892,7 @@ public class MainActivity extends Activity {
         );
 
         if (pedidoId == null || pedidoId.trim().isEmpty()) {
+            submissaoPedidoEmCurso = false;
             Toast.makeText(
                     this,
                     "Não foi possível guardar o pedido. Tenta novamente.",
@@ -879,6 +902,88 @@ public class MainActivity extends Activity {
         }
 
         pedidoRastreadoId = pedidoId;
+
+        JSONObject pedidoRemoto = new JSONObject();
+        try {
+            int comissao = totalAtual * 10 / 100;
+            int valorMotorista = totalAtual - comissao;
+
+            pedidoRemoto.put("origem", origem);
+            pedidoRemoto.put("destino", destino);
+            pedidoRemoto.put("servico", servico);
+            pedidoRemoto.put("distancia", d);
+            pedidoRemoto.put("valor_estimado", totalAtual);
+            pedidoRemoto.put("comissao", comissao);
+            pedidoRemoto.put("valor_motorista", valorMotorista);
+
+            if (destinoLatitude != null && destinoLongitude != null) {
+                pedidoRemoto.put("destino_latitude", destinoLatitude);
+                pedidoRemoto.put("destino_longitude", destinoLongitude);
+            }
+        } catch (JSONException e) {
+            PedidoRepositorio.concluirSincronizacaoSupabase(
+                    this,
+                    pedidoId,
+                    null
+            );
+            mostrarTelaSucesso();
+            return;
+        }
+
+        if (!PedidoRepositorio.iniciarSincronizacaoSupabase(
+                this,
+                pedidoId
+        )) {
+            PedidoRepositorio.concluirSincronizacaoSupabase(
+                    this,
+                    pedidoId,
+                    null
+            );
+            mostrarTelaSucesso();
+            return;
+        }
+
+        SupabasePedidoApi.criarPedido(
+                this,
+                pedidoRemoto,
+                (confirmado, pedidoSupabaseId, erroSincronizacao) -> {
+                    boolean guardadoLocalmente =
+                            PedidoRepositorio.concluirSincronizacaoSupabase(
+                                    MainActivity.this,
+                                    pedidoId,
+                                    confirmado ? pedidoSupabaseId : null
+                            );
+
+                    if (!pedidoId.equals(pedidoRastreadoId)
+                            || isFinishing()
+                            || isDestroyed()) {
+                        return;
+                    }
+
+                    boolean estadoVisivel =
+                            estadoSincronizacaoView != null
+                                    && estadoSincronizacaoView.getParent() != null;
+                    atualizarEstadoSincronizacaoView();
+
+                    if (!guardadoLocalmente && estadoVisivel) {
+                        Toast.makeText(
+                                MainActivity.this,
+                                "Não foi possível guardar localmente o resultado da sincronização.",
+                                Toast.LENGTH_LONG
+                        ).show();
+                    } else if (!confirmado && estadoVisivel) {
+                        Toast.makeText(
+                                MainActivity.this,
+                                erroSincronizacao == null
+                                        ? "Pedido guardado localmente, mas não confirmado no Supabase."
+                                        : erroSincronizacao
+                                                + " O pedido continua guardado localmente e não será reenviado.",
+                                Toast.LENGTH_LONG
+                        ).show();
+                    }
+                }
+        );
+
         mostrarTelaSucesso();
     }
 
@@ -888,8 +993,71 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_sucesso);
         animarTela();
 
+        estadoSincronizacaoView = null;
+        View botaoRastrear = findViewById(id("btnRastrear"));
+        if (botaoRastrear != null
+                && botaoRastrear.getParent() instanceof LinearLayout) {
+            LinearLayout content =
+                    (LinearLayout) botaoRastrear.getParent();
+            TextView estado = new TextView(this);
+            estado.setTextSize(12);
+            estado.setTextColor(
+                    getResources().getColor(R.color.gray_text)
+            );
+            estado.setGravity(android.view.Gravity.CENTER);
+            estado.setPadding(8, 14, 8, 14);
+
+            LinearLayout.LayoutParams parametros =
+                    new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                    );
+            content.addView(
+                    estado,
+                    content.indexOfChild(botaoRastrear),
+                    parametros
+            );
+            estadoSincronizacaoView = estado;
+            atualizarEstadoSincronizacaoView();
+        }
+
         on("btnVoltarInicio", this::inicio);
         on("btnRastrear", this::rastreio);
+    }
+
+    String textoEstadoSincronizacao(JSONObject pedido) {
+        if (pedido == null) {
+            return "";
+        }
+
+        String estado = pedido.optString("sincronizacao_supabase", "");
+        if (PedidoLocal.SINCRONIZACAO_A_ENVIAR.equals(estado)) {
+            return "Supabase: confirmação pendente; não será reenviado automaticamente.";
+        }
+        if (PedidoLocal.SINCRONIZACAO_CONFIRMADA.equals(estado)) {
+            return "Supabase: pedido confirmado.";
+        }
+        if (PedidoLocal.SINCRONIZACAO_NAO_CONFIRMADA.equals(estado)) {
+            return "Supabase: não confirmado. O pedido permanece local e não será reenviado.";
+        }
+        if ("NAO_ENVIADO".equals(estado)) {
+            return "Supabase: pedido guardado localmente, ainda não enviado.";
+        }
+
+        return "";
+    }
+
+    void atualizarEstadoSincronizacaoView() {
+        if (estadoSincronizacaoView == null
+                || estadoSincronizacaoView.getParent() == null) {
+            return;
+        }
+
+        estadoSincronizacaoView.setText(
+                textoEstadoSincronizacao(
+                        obterPedido(pedidoRastreadoId)
+                )
+        );
     }
 
     // ECRÃ DE RASTREAMENTO

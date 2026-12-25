@@ -30,6 +30,17 @@ public interface PedidoFonteDados {
             Double destinoLongitude
     );
 
+    boolean iniciarSincronizacaoSupabase(
+            Context context,
+            String pedidoId
+    );
+
+    boolean concluirSincronizacaoSupabase(
+            Context context,
+            String pedidoId,
+            String pedidoSupabaseId
+    );
+
     boolean aceitar(
             Context context,
             String pedidoId,

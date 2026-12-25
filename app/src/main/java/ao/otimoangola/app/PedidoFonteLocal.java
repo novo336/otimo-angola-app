@@ -53,6 +53,30 @@ public final class PedidoFonteLocal implements PedidoFonteDados {
     }
 
     @Override
+    public boolean iniciarSincronizacaoSupabase(
+            Context context,
+            String pedidoId
+    ) {
+        return PedidoLocal.iniciarSincronizacaoSupabase(
+                context,
+                pedidoId
+        );
+    }
+
+    @Override
+    public boolean concluirSincronizacaoSupabase(
+            Context context,
+            String pedidoId,
+            String pedidoSupabaseId
+    ) {
+        return PedidoLocal.concluirSincronizacaoSupabase(
+                context,
+                pedidoId,
+                pedidoSupabaseId
+        );
+    }
+
+    @Override
     public boolean aceitar(
             Context context,
             String pedidoId,

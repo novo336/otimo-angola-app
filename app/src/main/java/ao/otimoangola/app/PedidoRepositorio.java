@@ -69,6 +69,28 @@ public final class PedidoRepositorio {
         );
     }
 
+    public static boolean iniciarSincronizacaoSupabase(
+            Context context,
+            String pedidoId
+    ) {
+        return FONTE.iniciarSincronizacaoSupabase(
+                context,
+                pedidoId
+        );
+    }
+
+    public static boolean concluirSincronizacaoSupabase(
+            Context context,
+            String pedidoId,
+            String pedidoSupabaseId
+    ) {
+        return FONTE.concluirSincronizacaoSupabase(
+                context,
+                pedidoId,
+                pedidoSupabaseId
+        );
+    }
+
     public static boolean aceitar(
             Context context,
             String pedidoId,

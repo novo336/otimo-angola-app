@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 public final class PedidoLocal {
@@ -12,6 +13,10 @@ public final class PedidoLocal {
     private static final String PREFS = "OTIMO_PEDIDOS";
     private static final String CHAVE = "lista_pedidos";
     private static final int LIMITE = 30;
+    public static final String SINCRONIZACAO_A_ENVIAR = "A_ENVIAR";
+    public static final String SINCRONIZACAO_CONFIRMADA = "CONFIRMADA";
+    public static final String SINCRONIZACAO_NAO_CONFIRMADA =
+            "NAO_CONFIRMADA";
 
     private PedidoLocal() {}
 
@@ -75,6 +80,8 @@ public final class PedidoLocal {
             pedido.put("viatura", "");
             pedido.put("motorista_id", "");
             pedido.put("data", System.currentTimeMillis());
+            pedido.put("sincronizacao_supabase", "NAO_ENVIADO");
+            pedido.put("supabase_post_tentado", false);
 
             if (destinoLatitude != null) {
                 pedido.put("destino_latitude", destinoLatitude);
@@ -96,6 +103,96 @@ public final class PedidoLocal {
         } catch (Exception e) {
             return "";
         }
+    }
+
+    public static synchronized boolean iniciarSincronizacaoSupabase(
+            Context context,
+            String pedidoId
+    ) {
+        JSONArray lista = listar(context);
+
+        for (int i = 0; i < lista.length(); i++) {
+            JSONObject pedido = lista.optJSONObject(i);
+
+            if (pedido == null
+                    || !pedidoId.equals(pedido.optString("id"))) {
+                continue;
+            }
+
+            if (pedido.optBoolean("supabase_post_tentado", false)
+                    || SINCRONIZACAO_CONFIRMADA.equals(
+                            pedido.optString("sincronizacao_supabase")
+                    )
+                    || !"NAO_ENVIADO".equals(
+                            pedido.optString("sincronizacao_supabase")
+                    )) {
+                return false;
+            }
+
+            try {
+                pedido.put("supabase_post_tentado", true);
+                pedido.put(
+                        "sincronizacao_supabase",
+                        SINCRONIZACAO_A_ENVIAR
+                );
+                pedido.remove("erro_sincronizacao_supabase");
+                return guardarLista(context, lista);
+            } catch (JSONException e) {
+                return false;
+            }
+        }
+
+        return false;
+    }
+
+    public static boolean concluirSincronizacaoSupabase(
+            Context context,
+            String pedidoId,
+            String pedidoSupabaseId
+    ) {
+        JSONArray lista = listar(context);
+
+        for (int i = 0; i < lista.length(); i++) {
+            JSONObject pedido = lista.optJSONObject(i);
+
+            if (pedido == null
+                    || !pedidoId.equals(pedido.optString("id"))) {
+                continue;
+            }
+
+            if (SINCRONIZACAO_CONFIRMADA.equals(
+                    pedido.optString("sincronizacao_supabase")
+            )) {
+                return pedidoSupabaseId != null
+                        && pedidoSupabaseId.equals(
+                                pedido.optString("supabase_id")
+                        );
+            }
+
+            try {
+                if (pedidoSupabaseId == null
+                        || pedidoSupabaseId.trim().isEmpty()) {
+                    pedido.put(
+                            "sincronizacao_supabase",
+                            SINCRONIZACAO_NAO_CONFIRMADA
+                    );
+                    pedido.remove("supabase_id");
+                } else {
+                    pedido.put("supabase_id", pedidoSupabaseId);
+                    pedido.put(
+                            "sincronizacao_supabase",
+                            SINCRONIZACAO_CONFIRMADA
+                    );
+                }
+
+                pedido.remove("erro_sincronizacao_supabase");
+                return guardarLista(context, lista);
+            } catch (JSONException e) {
+                return false;
+            }
+        }
+
+        return false;
     }
 
     private static boolean coordenadasDestinoValidas(
