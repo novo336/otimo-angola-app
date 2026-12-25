@@ -45,6 +45,30 @@ public final class PedidoRepositorio {
         );
     }
 
+    public static String guardar(
+            Context context,
+            String servico,
+            String telefone,
+            String origem,
+            String destino,
+            double distancia,
+            double total,
+            Double destinoLatitude,
+            Double destinoLongitude
+    ) {
+        return FONTE.guardar(
+                context,
+                servico,
+                telefone,
+                origem,
+                destino,
+                distancia,
+                total,
+                destinoLatitude,
+                destinoLongitude
+        );
+    }
+
     public static boolean aceitar(
             Context context,
             String pedidoId,

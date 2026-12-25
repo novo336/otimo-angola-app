@@ -28,6 +28,31 @@ public final class PedidoFonteLocal implements PedidoFonteDados {
     }
 
     @Override
+    public String guardar(
+            Context context,
+            String servico,
+            String telefone,
+            String origem,
+            String destino,
+            double distancia,
+            double total,
+            Double destinoLatitude,
+            Double destinoLongitude
+    ) {
+        return PedidoLocal.guardar(
+                context,
+                servico,
+                telefone,
+                origem,
+                destino,
+                distancia,
+                total,
+                destinoLatitude,
+                destinoLongitude
+        );
+    }
+
+    @Override
     public boolean aceitar(
             Context context,
             String pedidoId,

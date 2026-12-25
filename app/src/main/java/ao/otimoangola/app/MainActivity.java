@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.Manifest;
 import android.content.pm.PackageManager;
+import android.location.Address;
 import android.os.Bundle;
 import android.content.Intent;
 import android.view.View;
@@ -13,11 +14,14 @@ import android.widget.TextView;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Toast;
+import android.text.Editable;
+import android.text.TextWatcher;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
+import java.util.List;
 import java.util.Date;
 import java.util.Locale;
 import java.text.DateFormat;
@@ -44,6 +48,10 @@ public class MainActivity extends Activity {
 
     int d = 0;
     int totalAtual = 0;
+    Double destinoLatitude;
+    Double destinoLongitude;
+    boolean geocodificacaoEmAndamento;
+    int tentativaGeocodificacaoDestino;
     String pedidoRastreadoId = "";
     FusedLocationProviderClient clienteLocalizacao;
     LocationCallback callbackLocalizacao;
@@ -110,6 +118,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         activityIniciada = false;
+        if (geocodificacaoEmAndamento) {
+            terminarGeocodificacaoSemCoordenadas();
+        }
         pararAtualizacaoLocalizacao();
         super.onStop();
     }
@@ -459,13 +470,45 @@ public class MainActivity extends Activity {
 
     void form() {
         encerrarRastreamento();
+        invalidarGeocodificacaoDestino();
         setContentView(R.layout.activity_lista_viagens);
         animarTela();
 
         destino = "";
+        destinoLatitude = null;
+        destinoLongitude = null;
 
         TextView t = findViewById(id("txtServicoEscolhido"));
         if (t != null) t.setText("Serviço: " + servico);
+
+        EditText campoDestino = findViewById(id("editDestino"));
+
+        if (campoDestino != null) {
+            campoDestino.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void beforeTextChanged(
+                        CharSequence texto,
+                        int inicio,
+                        int count,
+                        int after
+                ) {
+                }
+
+                @Override
+                public void onTextChanged(
+                        CharSequence texto,
+                        int inicio,
+                        int before,
+                        int count
+                ) {
+                    invalidarGeocodificacaoDestino();
+                }
+
+                @Override
+                public void afterTextChanged(Editable texto) {
+                }
+            });
+        }
 
         on("btnVoltarLista", this::inicio);
 
@@ -532,7 +575,226 @@ public class MainActivity extends Activity {
             return;
         }
 
-        estimativa();
+        if (geocodificacaoEmAndamento) {
+            return;
+        }
+
+        iniciarGeocodificacaoDestino(destino);
+    }
+
+    void iniciarGeocodificacaoDestino(String destinoConsultado) {
+        destinoLatitude = null;
+        destinoLongitude = null;
+        geocodificacaoEmAndamento = true;
+        int tentativa = ++tentativaGeocodificacaoDestino;
+        definirBotaoCalcularAtivo(false);
+
+        GeocodificadorDestino.geocodificar(
+                this,
+                destinoConsultado,
+                (resultados, erro) -> {
+                    if (tentativa != tentativaGeocodificacaoDestino) {
+                        return;
+                    }
+
+                    if (!formularioDestinoAtivo(destinoConsultado)) {
+                        geocodificacaoEmAndamento = false;
+                        definirBotaoCalcularAtivo(true);
+                        return;
+                    }
+
+                    if (erro != null) {
+                        mostrarFalhaGeocodificacao(
+                                destinoConsultado,
+                                "Não foi possível localizar o destino: "
+                                        + mensagemErroGeocodificacao(erro)
+                        );
+                        return;
+                    }
+
+                    if (resultados == null || resultados.isEmpty()) {
+                        mostrarFalhaGeocodificacao(
+                                destinoConsultado,
+                                "Não foram encontradas coordenadas para este destino."
+                        );
+                        return;
+                    }
+
+                    if (resultados.size() == 1) {
+                        confirmarResultadoGeocodificacao(
+                                destinoConsultado,
+                                resultados.get(0)
+                        );
+                    } else {
+                        selecionarResultadoGeocodificacao(
+                                destinoConsultado,
+                                resultados
+                        );
+                    }
+                }
+        );
+    }
+
+    void selecionarResultadoGeocodificacao(
+            String destinoConsultado,
+            List<Address> resultados
+    ) {
+        String[] opcoes = new String[resultados.size()];
+
+        for (int i = 0; i < resultados.size(); i++) {
+            opcoes[i] = textoEndereco(resultados.get(i));
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Confirma o destino encontrado")
+                .setItems(opcoes, (dialogo, escolha) -> {
+                    if (!formularioDestinoAtivo(destinoConsultado)) {
+                        geocodificacaoEmAndamento = false;
+                        return;
+                    }
+
+                    confirmarResultadoGeocodificacao(
+                            destinoConsultado,
+                            resultados.get(escolha)
+                    );
+                })
+                .setOnCancelListener(dialogo ->
+                        terminarGeocodificacaoSemCoordenadas())
+                .show();
+    }
+
+    void confirmarResultadoGeocodificacao(
+            String destinoConsultado,
+            Address resultado
+    ) {
+        String mensagem = textoEndereco(resultado)
+                + "\n\nLatitude: " + resultado.getLatitude()
+                + "\nLongitude: " + resultado.getLongitude()
+                + "\n\nEstas coordenadas correspondem ao destino indicado?";
+
+        new AlertDialog.Builder(this)
+                .setTitle("Confirmar destino")
+                .setMessage(mensagem)
+                .setPositiveButton("Confirmar", (dialogo, escolha) -> {
+                    if (!formularioDestinoAtivo(destinoConsultado)) {
+                        terminarGeocodificacaoSemCoordenadas();
+                        Toast.makeText(
+                                this,
+                                "O destino foi alterado. Confirma novamente.",
+                                Toast.LENGTH_LONG
+                        ).show();
+                        return;
+                    }
+
+                    destinoLatitude = resultado.getLatitude();
+                    destinoLongitude = resultado.getLongitude();
+                    geocodificacaoEmAndamento = false;
+                    estimativa();
+                })
+                .setNegativeButton("Rever destino", (dialogo, escolha) ->
+                        terminarGeocodificacaoSemCoordenadas())
+                .setOnCancelListener(dialogo ->
+                        terminarGeocodificacaoSemCoordenadas())
+                .show();
+    }
+
+    void mostrarFalhaGeocodificacao(
+            String destinoConsultado,
+            String motivo
+    ) {
+        new AlertDialog.Builder(this)
+                .setTitle("Destino sem coordenadas")
+                .setMessage(
+                        motivo
+                                + "\n\nPodes criar o pedido com o destino em texto, "
+                                + "mas sem coordenadas de destino."
+                )
+                .setPositiveButton(
+                        "Continuar sem coordenadas",
+                        (dialogo, escolha) -> {
+                            if (!formularioDestinoAtivo(destinoConsultado)) {
+                                terminarGeocodificacaoSemCoordenadas();
+                                return;
+                            }
+
+                            destinoLatitude = null;
+                            destinoLongitude = null;
+                            geocodificacaoEmAndamento = false;
+                            estimativa();
+                        }
+                )
+                .setNegativeButton(
+                        "Rever destino",
+                        (dialogo, escolha) ->
+                                terminarGeocodificacaoSemCoordenadas()
+                )
+                .setOnCancelListener(dialogo ->
+                        terminarGeocodificacaoSemCoordenadas())
+                .show();
+    }
+
+    boolean formularioDestinoAtivo(String destinoConsultado) {
+        EditText campoDestino = findViewById(id("editDestino"));
+
+        return !isFinishing()
+                && !isDestroyed()
+                && activityIniciada
+                && campoDestino != null
+                && destinoConsultado.equals(
+                        campoDestino.getText().toString().trim()
+                );
+    }
+
+    String textoEndereco(Address address) {
+        String linha = address.getMaxAddressLineIndex() >= 0
+                ? address.getAddressLine(0)
+                : null;
+
+        if (linha != null && !linha.trim().isEmpty()) {
+            return linha;
+        }
+
+        String localidade = address.getLocality();
+        if (localidade != null && !localidade.trim().isEmpty()) {
+            return localidade;
+        }
+
+        String nome = address.getFeatureName();
+        return nome == null || nome.trim().isEmpty()
+                ? "Localização encontrada"
+                : nome;
+    }
+
+    String mensagemErroGeocodificacao(Exception erro) {
+        String mensagem = erro.getMessage();
+        return mensagem == null || mensagem.trim().isEmpty()
+                ? "serviço de localização indisponível."
+                : mensagem;
+    }
+
+    void definirBotaoCalcularAtivo(boolean ativo) {
+        View botao = findViewById(id("btnCalcular"));
+
+        if (botao != null) {
+            botao.setEnabled(ativo);
+            botao.setAlpha(ativo ? 1f : 0.55f);
+        }
+    }
+
+    void terminarGeocodificacaoSemCoordenadas() {
+        tentativaGeocodificacaoDestino++;
+        destinoLatitude = null;
+        destinoLongitude = null;
+        geocodificacaoEmAndamento = false;
+        definirBotaoCalcularAtivo(true);
+    }
+
+    void invalidarGeocodificacaoDestino() {
+        tentativaGeocodificacaoDestino++;
+        destinoLatitude = null;
+        destinoLongitude = null;
+        geocodificacaoEmAndamento = false;
+        definirBotaoCalcularAtivo(true);
     }
 
     void estimativa() {
@@ -602,7 +864,9 @@ public class MainActivity extends Activity {
                 origem,
                 destino,
                 d,
-                totalAtual
+                totalAtual,
+                destinoLatitude,
+                destinoLongitude
         );
 
         if (pedidoId == null || pedidoId.trim().isEmpty()) {

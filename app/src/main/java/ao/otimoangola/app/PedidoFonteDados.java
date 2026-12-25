@@ -18,6 +18,18 @@ public interface PedidoFonteDados {
             double total
     );
 
+    String guardar(
+            Context context,
+            String servico,
+            String telefone,
+            String origem,
+            String destino,
+            double distancia,
+            double total,
+            Double destinoLatitude,
+            Double destinoLongitude
+    );
+
     boolean aceitar(
             Context context,
             String pedidoId,

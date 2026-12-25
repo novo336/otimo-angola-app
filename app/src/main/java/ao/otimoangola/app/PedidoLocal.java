@@ -24,6 +24,36 @@ public final class PedidoLocal {
             String destino,
             double distancia,
             double total) {
+        return guardar(
+                context,
+                servico,
+                telefone,
+                origem,
+                destino,
+                distancia,
+                total,
+                null,
+                null
+        );
+    }
+
+    public static String guardar(
+            Context context,
+            String servico,
+            String telefone,
+            String origem,
+            String destino,
+            double distancia,
+            double total,
+            Double destinoLatitude,
+            Double destinoLongitude
+    ) {
+        if (!coordenadasDestinoValidas(
+                destinoLatitude,
+                destinoLongitude
+        )) {
+            return "";
+        }
 
         JSONArray lista = listar(context);
         JSONObject pedido = new JSONObject();
@@ -46,6 +76,11 @@ public final class PedidoLocal {
             pedido.put("motorista_id", "");
             pedido.put("data", System.currentTimeMillis());
 
+            if (destinoLatitude != null) {
+                pedido.put("destino_latitude", destinoLatitude);
+                pedido.put("destino_longitude", destinoLongitude);
+            }
+
             lista.put(pedido);
 
             while (lista.length() > LIMITE) {
@@ -61,6 +96,22 @@ public final class PedidoLocal {
         } catch (Exception e) {
             return "";
         }
+    }
+
+    private static boolean coordenadasDestinoValidas(
+            Double latitude,
+            Double longitude
+    ) {
+        if (latitude == null || longitude == null) {
+            return latitude == null && longitude == null;
+        }
+
+        return Double.isFinite(latitude)
+                && Double.isFinite(longitude)
+                && latitude >= -90
+                && latitude <= 90
+                && longitude >= -180
+                && longitude <= 180;
     }
 
     // LISTAR PEDIDOS
