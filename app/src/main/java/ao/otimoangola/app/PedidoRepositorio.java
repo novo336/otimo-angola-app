@@ -66,4 +66,18 @@ public final class PedidoRepositorio {
     public static boolean cancelar(Context context, String pedidoId) {
         return FONTE.cancelar(context, pedidoId);
     }
+
+    public static boolean atualizarLocalizacao(
+            Context context,
+            String pedidoId,
+            double latitude,
+            double longitude
+    ) {
+        return FONTE.atualizarLocalizacao(
+                context,
+                pedidoId,
+                latitude,
+                longitude
+        );
+    }
 }

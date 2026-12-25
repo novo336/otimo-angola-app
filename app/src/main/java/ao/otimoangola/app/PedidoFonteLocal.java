@@ -51,4 +51,19 @@ public final class PedidoFonteLocal implements PedidoFonteDados {
     public boolean cancelar(Context context, String pedidoId) {
         return PedidoLocal.cancelar(context, pedidoId);
     }
+
+    @Override
+    public boolean atualizarLocalizacao(
+            Context context,
+            String pedidoId,
+            double latitude,
+            double longitude
+    ) {
+        return PedidoLocal.atualizarLocalizacao(
+                context,
+                pedidoId,
+                latitude,
+                longitude
+        );
+    }
 }

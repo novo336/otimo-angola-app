@@ -3,6 +3,8 @@ package ao.otimoangola.app;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.content.Intent;
 import android.view.View;
@@ -18,6 +20,14 @@ import org.json.JSONObject;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.text.DateFormat;
+
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationCallback;
+import com.google.android.gms.location.LocationRequest;
+import com.google.android.gms.location.LocationResult;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
 
 public class MainActivity extends Activity {
 
@@ -34,6 +44,11 @@ public class MainActivity extends Activity {
 
     int d = 0;
     int totalAtual = 0;
+    String pedidoRastreadoId = "";
+    FusedLocationProviderClient clienteLocalizacao;
+    LocationCallback callbackLocalizacao;
+    boolean telaRastreamentoAtiva;
+    boolean activityIniciada;
 
     final int PRECO_MINIMO = 35000;
     final int ACRESCIMO_KM = 1050;
@@ -78,10 +93,62 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle s) {
         super.onCreate(s);
+        clienteLocalizacao = LocationServices.getFusedLocationProviderClient(this);
         inicio();
     }
 
+    @Override
+    protected void onStart() {
+        super.onStart();
+        activityIniciada = true;
+
+        if (telaRastreamentoAtiva && temPermissaoLocalizacao()) {
+            iniciarAtualizacaoLocalizacao();
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        activityIniciada = false;
+        pararAtualizacaoLocalizacao();
+        super.onStop();
+    }
+
+    @Override
+    protected void onDestroy() {
+        pararAtualizacaoLocalizacao();
+        super.onDestroy();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(
+            int requestCode,
+            String[] permissions,
+            int[] grantResults
+    ) {
+        super.onRequestPermissionsResult(
+                requestCode,
+                permissions,
+                grantResults
+        );
+
+        if (requestCode != 1001) {
+            return;
+        }
+
+        if (temPermissaoLocalizacao()
+                && telaRastreamentoAtiva
+                && activityIniciada) {
+            iniciarAtualizacaoLocalizacao();
+        } else {
+            mostrarErroLocalizacao(
+                    "Autorize a localização nas definições para acompanhar este pedido."
+            );
+        }
+    }
+
     void inicio() {
+        encerrarRastreamento();
         setContentView(R.layout.activity_inicio);
         animarTela();
 
@@ -147,6 +214,7 @@ public class MainActivity extends Activity {
     }
 
     void perfil() {
+        encerrarRastreamento();
         setContentView(R.layout.activity_perfil);
         animarTela();
 
@@ -390,6 +458,7 @@ public class MainActivity extends Activity {
     }
 
     void form() {
+        encerrarRastreamento();
         setContentView(R.layout.activity_lista_viagens);
         animarTela();
 
@@ -467,6 +536,7 @@ public class MainActivity extends Activity {
     }
 
     void estimativa() {
+        encerrarRastreamento();
         setContentView(R.layout.activity_reserva);
         animarTela();
 
@@ -544,11 +614,13 @@ public class MainActivity extends Activity {
             return;
         }
 
+        pedidoRastreadoId = pedidoId;
         mostrarTelaSucesso();
     }
 
     // MOSTRAR SUCESSO SEM CRIAR OUTRO PEDIDO
     void mostrarTelaSucesso() {
+        encerrarRastreamento();
         setContentView(R.layout.activity_sucesso);
         animarTela();
 
@@ -558,14 +630,283 @@ public class MainActivity extends Activity {
 
     // ECRÃ DE RASTREAMENTO
     void rastreio() {
+        encerrarRastreamento();
         setContentView(R.layout.activity_rastreamento);
         animarTela();
+        telaRastreamentoAtiva = true;
 
-        // Volta ao ecrã de sucesso sem guardar novamente o pedido.
         on("btnVoltarRastreio", this::mostrarTelaSucesso);
+
+        atualizarEstadoRastreio();
+        solicitarPermissaoLocalizacao();
+    }
+
+    void atualizarEstadoRastreio() {
+        JSONObject pedido = null;
+
+        if (!pedidoRastreadoId.isEmpty()) {
+            pedido = obterPedido(pedidoRastreadoId);
+        }
+
+        if (pedido == null) {
+            JSONArray pedidos = PedidoRepositorio.listar(this);
+
+            if (pedidos.length() > 0) {
+                pedido = pedidos.optJSONObject(pedidos.length() - 1);
+
+                if (pedido != null) {
+                    pedidoRastreadoId = pedido.optString("id", "");
+                }
+            }
+        }
+
+        if (pedido == null) {
+            return;
+        }
+
+        String estado = pedido.optString(
+                "estado",
+                PedidoEstado.PENDENTE
+        );
+
+        TextView estadoView =
+                findViewById(id("txtEstadoAtualRastreio"));
+        TextView descricaoView =
+                findViewById(id("txtDescricaoEstadoRastreio"));
+
+        if (estadoView != null) {
+            estadoView.setText("●  " + estado);
+        }
+
+        if (descricaoView != null) {
+            descricaoView.setText(PedidoEstado.descricao(estado));
+        }
+
+        double latitude = pedido.optDouble("latitude", 0);
+        double longitude = pedido.optDouble("longitude", 0);
+        long atualizadaEm =
+                pedido.optLong("localizacao_atualizada_em", 0);
+
+        if (latitude != 0 && longitude != 0) {
+            atualizarTextoCoordenadas(
+                    latitude,
+                    longitude,
+                    atualizadaEm,
+                    true
+            );
+        }
+    }
+
+    JSONObject obterPedido(String pedidoId) {
+        JSONArray pedidos = PedidoRepositorio.listar(this);
+
+        for (int i = 0; i < pedidos.length(); i++) {
+            JSONObject pedido = pedidos.optJSONObject(i);
+
+            if (pedido != null
+                    && pedidoId.equals(pedido.optString("id"))) {
+                return pedido;
+            }
+        }
+
+        return null;
+    }
+
+    void solicitarPermissaoLocalizacao() {
+        if (temPermissaoLocalizacao()) {
+            iniciarAtualizacaoLocalizacao();
+            return;
+        }
+
+        requestPermissions(
+                new String[]{
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                },
+                1001
+        );
+    }
+
+    boolean temPermissaoLocalizacao() {
+        return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED
+                || checkSelfPermission(
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    void iniciarAtualizacaoLocalizacao() {
+        if (!telaRastreamentoAtiva
+                || !activityIniciada
+                || !temPermissaoLocalizacao()
+                || callbackLocalizacao != null) {
+            return;
+        }
+
+        if (pedidoRastreadoId.isEmpty()) {
+            JSONObject pedido = null;
+            JSONArray pedidos = PedidoRepositorio.listar(this);
+
+            if (pedidos.length() > 0) {
+                pedido = pedidos.optJSONObject(pedidos.length() - 1);
+            }
+
+            if (pedido != null) {
+                pedidoRastreadoId = pedido.optString("id", "");
+            }
+        }
+
+        LocationRequest pedidoLocalizacao =
+                new LocationRequest.Builder(
+                        Priority.PRIORITY_HIGH_ACCURACY,
+                        10000
+                )
+                        .setMinUpdateIntervalMillis(5000)
+                        .setMinUpdateDistanceMeters(10)
+                        .build();
+
+        LocationCallback callback = new LocationCallback() {
+            @Override
+            public void onLocationResult(LocationResult resultado) {
+                if (resultado == null
+                        || resultado.getLastLocation() == null
+                        || pedidoRastreadoId.isEmpty()
+                        || !telaRastreamentoAtiva
+                        || !activityIniciada) {
+                    return;
+                }
+
+                android.location.Location localizacao =
+                        resultado.getLastLocation();
+
+                double latitude = localizacao.getLatitude();
+                double longitude = localizacao.getLongitude();
+
+                boolean guardada = PedidoRepositorio.atualizarLocalizacao(
+                        MainActivity.this,
+                        pedidoRastreadoId,
+                        latitude,
+                        longitude
+                );
+
+                atualizarTextoCoordenadas(
+                        latitude,
+                        longitude,
+                        System.currentTimeMillis(),
+                        guardada
+                );
+            }
+        };
+        callbackLocalizacao = callback;
+
+        try {
+            clienteLocalizacao.requestLocationUpdates(
+                    pedidoLocalizacao,
+                    callback,
+                    android.os.Looper.getMainLooper()
+            ).addOnSuccessListener(resultado -> {
+                if (callbackLocalizacao != callback
+                        || !telaRastreamentoAtiva
+                        || !activityIniciada) {
+                    clienteLocalizacao.removeLocationUpdates(callback);
+                }
+            }).addOnFailureListener(erro -> {
+                if (callbackLocalizacao != callback) {
+                    return;
+                }
+
+                pararAtualizacaoLocalizacao();
+
+                if (telaRastreamentoAtiva && activityIniciada) {
+                    mostrarErroLocalizacao(
+                            "Não foi possível iniciar as atualizações GPS."
+                    );
+                }
+            });
+        } catch (SecurityException ignored) {
+            pararAtualizacaoLocalizacao();
+            mostrarErroLocalizacao(
+                    "A permissão de localização foi alterada. Autorize-a e tente novamente."
+            );
+        }
+    }
+
+    void mostrarErroLocalizacao(String mensagem) {
+        TextView coordenadas =
+                findViewById(id("txtCoordenadasRastreio"));
+        TextView atualizacao =
+                findViewById(id("txtUltimaAtualizacaoRastreio"));
+
+        if (coordenadas != null) {
+            coordenadas.setText("LOCALIZAÇÃO NÃO DISPONÍVEL");
+        }
+
+        if (atualizacao != null) {
+            atualizacao.setText(mensagem);
+        }
+    }
+
+    void encerrarRastreamento() {
+        telaRastreamentoAtiva = false;
+        pararAtualizacaoLocalizacao();
+    }
+
+    void pararAtualizacaoLocalizacao() {
+        if (clienteLocalizacao != null
+                && callbackLocalizacao != null) {
+            clienteLocalizacao.removeLocationUpdates(
+                    callbackLocalizacao
+            );
+            callbackLocalizacao = null;
+        }
+    }
+
+    void atualizarTextoCoordenadas(
+            double latitude,
+            double longitude,
+            long atualizadaEm,
+            boolean guardada
+    ) {
+        TextView coordenadas =
+                findViewById(id("txtCoordenadasRastreio"));
+        TextView atualizacao =
+                findViewById(id("txtUltimaAtualizacaoRastreio"));
+
+        if (coordenadas != null) {
+            coordenadas.setText(
+                    String.format(
+                            Locale.getDefault(),
+                            "%.5f, %.5f",
+                            latitude,
+                            longitude
+                    )
+            );
+        }
+
+        if (atualizacao != null) {
+            if (!guardada) {
+                atualizacao.setText(
+                        "GPS atualizado, mas não foi possível guardar a localização."
+                );
+            } else if (atualizadaEm <= 0) {
+                atualizacao.setText(
+                        "A aguardar a primeira atualização GPS."
+                );
+            } else {
+                String hora = DateFormat
+                        .getTimeInstance(DateFormat.SHORT)
+                        .format(new Date(atualizadaEm));
+
+                atualizacao.setText(
+                        "Última atualização às " + hora
+                                + ". Atualização automática ativa."
+                );
+            }
+        }
     }
 
     void motorista() {
+        encerrarRastreamento();
         setContentView(R.layout.activity_motorista);
         animarTela();
 

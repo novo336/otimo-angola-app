@@ -196,6 +196,40 @@ public final class PedidoLocal {
         return false;
     }
 
+    // GUARDAR A ÚLTIMA LOCALIZAÇÃO CONHECIDA DO PEDIDO
+    public static boolean atualizarLocalizacao(
+            Context context,
+            String pedidoId,
+            double latitude,
+            double longitude
+    ) {
+        JSONArray lista = listar(context);
+
+        for (int i = 0; i < lista.length(); i++) {
+            JSONObject pedido = lista.optJSONObject(i);
+
+            if (pedido == null
+                    || !pedidoId.equals(pedido.optString("id"))) {
+                continue;
+            }
+
+            try {
+                pedido.put("latitude", latitude);
+                pedido.put("longitude", longitude);
+                pedido.put(
+                        "localizacao_atualizada_em",
+                        System.currentTimeMillis()
+                );
+
+                return guardarLista(context, lista);
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        return false;
+    }
+
     // GUARDAR LISTA E CONFIRMAR A GRAVAÇÃO
     private static boolean guardarLista(
             Context context,

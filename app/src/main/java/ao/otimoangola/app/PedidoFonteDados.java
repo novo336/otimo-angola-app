@@ -30,4 +30,11 @@ public interface PedidoFonteDados {
     boolean concluir(Context context, String pedidoId);
 
     boolean cancelar(Context context, String pedidoId);
+
+    boolean atualizarLocalizacao(
+            Context context,
+            String pedidoId,
+            double latitude,
+            double longitude
+    );
 }

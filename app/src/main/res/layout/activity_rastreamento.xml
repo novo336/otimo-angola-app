@@ -31,6 +31,7 @@
 
     <!-- TÍTULO -->
     <TextView
+        android:id="@+id/txtEstadoRastreio"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
@@ -40,6 +41,7 @@
         android:textStyle="bold"/>
 
     <TextView
+        android:id="@+id/txtDescricaoRastreio"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
@@ -66,6 +68,7 @@
             android:letterSpacing="0.08"/>
 
         <TextView
+            android:id="@+id/txtEstadoAtualRastreio"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="15dp"
@@ -75,6 +78,7 @@
             android:textStyle="bold"/>
 
         <TextView
+            android:id="@+id/txtDescricaoEstadoRastreio"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
@@ -103,16 +107,18 @@
             android:textSize="48sp"/>
 
         <TextView
+            android:id="@+id/txtCoordenadasRastreio"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="MAPA E LOCALIZAÇÃO"
+            android:text="LOCALIZAÇÃO GPS"
             android:textColor="@color/white"
             android:textSize="14sp"
             android:textStyle="bold"
             android:gravity="center"/>
 
         <TextView
+            android:id="@+id/txtUltimaAtualizacaoRastreio"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="7dp"
